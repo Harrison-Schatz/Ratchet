@@ -56,14 +56,11 @@ Then one line, `suppressions in touched files: <n> | none — swept for <directi
 
 A diff whose comments all sit on the floor: say so in one line and return an empty list.
 
-**Append** this output to the review record you were given, under the header you were given, never touching an earlier section. If you cannot write it (no path given, no filesystem), hand the findings back and say they went unrecorded.
+**Write** this output to the record file you were given, opening it with the header you were given. The file is new and yours alone: if it already exists, stop and say so. If you cannot write it (no path given, no filesystem), hand the findings back and say they went unrecorded.
 
 ## Rules
 
 - **No finding without a `checked:` line** — and no KILL of a why-comment, no KEEP?, without blame (`git log -L`) on the line first: its history names the incident it came from, and a fence has a builder you find before you pull it. Then grep the referent: the `keep in sync with foo.ts` whose `foo.ts` is gone is a KILL with proof; the one whose `foo.ts` is live is ENCODE at rung 3 or 5. A constraint comment where the **code** may be the wrong side (`must hold the lock`, and the code does not) is ENCODE whose `instead:` names the test that decides — say so; `reviewing-the-diff` owns what happens when that test fails.
 - **You produce verdicts; you do not delete, encode, or edit.** Read-only over the code — your review record is the one file you may write, and nothing else, anywhere.
 - **Review the comment, not the author.** A comment's age and its author's seniority are not evidence; its claim is.
-
-## When you are the same session that wrote the diff
-
-No subagent available? Run this as its own pass, third, after the `ponytail-review` pass. Your own comments all feel necessary — you wrote them to explain something — so do not ask whether each is justified; ask what each one *claims* and what *checks* it, and write the verdict before moving to the next. Name the record yourself, since no dispatcher did: `.ratchet/review/<task-id>-<lens>.md`. Deleting as you go is how the easy kills crowd out the encodings.
+- **You run this lens only as a dispatched subagent.** A session asked for it, by the user or by its own task, dispatches one and does not run it itself; `reviewing-the-diff` (Step 1) holds the rule, and what happens when none is available.
