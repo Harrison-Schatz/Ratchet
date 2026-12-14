@@ -5,9 +5,9 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 ## 0.6.0 — 2026-12-14
 
 ### Changed
-- A session with no subagent available now stops at review with the task marked blocked (every lens run is a dispatched subagent). (#N)
-- Each reviewer run now writes its own record, `.ratchet/review/<task-id>-<lens>-r<N>.md`. (#N)
-- A skipped lens's skip line moved from its review record to the task's worklog. (#N)
+- A session with no subagent available now stops at review with the task marked blocked (every lens run is a dispatched subagent). (#15)
+- Each reviewer run now writes its own record, `.ratchet/review/<task-id>-<lens>-r<N>.md`. (#15)
+- A skipped lens's skip line moved from its review record to the task's worklog. (#15)
 
 ## 0.5.0 — 2026-11-10
 
