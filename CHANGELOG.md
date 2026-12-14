@@ -2,6 +2,16 @@
 
 Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated ISO 8601.
 
+## 0.6.0 — 2026-12-14
+
+### Changed
+- A session with no subagent available now stops at review with the task marked blocked (every lens run is a dispatched subagent). (#N)
+- Each reviewer run now writes its own record, `.ratchet/review/<task-id>-<lens>-r<N>.md` (a later round no longer appends to an earlier round's file). (#N)
+- A skipped lens's skip line moved from its review record to the task's worklog. (#N)
+
+### Removed
+- The self-pass was removed: no session reviews a diff itself when it cannot dispatch a subagent. (#N)
+
 ## 0.5.0 — 2026-11-10
 
 ### Added
