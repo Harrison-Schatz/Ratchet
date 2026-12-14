@@ -77,7 +77,7 @@ Everything a fresh session needs lives in `.ratchet/` at the repo root:
 ├── STATE.md      # roster of active tasks (one row each) — id, owner, tier, phase, step, branch, pointers to its state file and worklog
 ├── state/        # <task-id>.md — per-task snapshot (cold-resume detail per active task)
 ├── worklog/      # <task-id>.md — per-task append-only journal: sizings, decisions, surprises, evidence
-├── review/       # <task-id>-<lens>.md — each review round's findings, verbatim, with every disposition
+├── review/       # <task-id>-<lens>-r<N>.md — one file per reviewer run: findings verbatim, with every disposition
 ├── LESSONS.md    # project rules earned from retrospectives, loaded at every session start
 ├── CONFIG.md     # project settings the user approved — which review standards the project follows
 ├── briefs/       # confirmed intent: goals, observable acceptance checks, out-of-scope lists
