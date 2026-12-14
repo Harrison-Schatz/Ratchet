@@ -28,34 +28,40 @@ This skill orchestrates; the reviewers' own instructions live in their own skill
 
 - **An optional standard with no row** — no CONFIG.md yet, or a standard newer than the file → before dispatch, ask the user which of the unlisted standards the project follows, naming each with its definition and default from the table above. On approval, write one row per answer, starting the file from `using-ratchet`'s `templates/CONFIG.md` if it is new. No user this session → the defaults apply to this round, nothing is written, and the worklog says `standards: defaults, unconfirmed — ask at the next review`.
 - **A required standard runs** whatever its row says. A row turning one off is ignored, and you tell the user.
-- **A standard that is off** → its lens is not dispatched. Write `<lens>: skipped — standard off (CONFIG.md, <date>)` under the round header in that lens's record — or, off by default with no row, `<lens>: skipped — standard off (default, unconfirmed)`.
+- **A standard that is off** → its lens is not dispatched. Write `<lens>: skipped — standard off (CONFIG.md, <date>)` in the worklog — or, off by default with no row, `<lens>: skipped — standard off (default, unconfirmed)`.
 - **The user names a lens** ("VSA review this") → it runs this round whatever its standard's status, and the row stays as it is.
+
+**Every lens run is a dispatched subagent.** No session runs a lens itself: not over a diff it wrote, not over anyone else's. **No subagent available → no lens runs and the task stops here.** Mark it `blocked` in its state file and worklog (`keeping-state`), naming the lenses not run and the `BASE..HEAD` they owe; tell the user; start neither `verifying-done` nor `landing-the-change`. Only a session that can dispatch subagents unblocks it. A lens asked for by name with no task behind it gets the same answer: say you cannot review here, and why.
 
 Then one subagent per lens whose standard is on (per `delegating-to-agents`), same `BASE..HEAD`, at the same time:
 
 - **`fresh-eyes-review`** — "is this the right thing, built well?" Send the brief **verbatim**, the plan's step list + change log, and `BASE..HEAD`. **Deliberately withhold your session narrative** — a reviewer who heard you reason yourself into the bug will reason the same way straight past it. Hands back **ranked findings**.
 - **`ponytail-review`** — "should any of this exist?", the lazy-senior-dev / minimalism lens. Send the diff, the decision ladder, and one line on what the change is for; NOT the brief's full text and NOT your narrative (intent context only softens its YAGNI rung). Hands back a **delete-list**.
-- **`no-comments-review`** — "what does it claim about itself that nothing checks?", the comment-as-claim lens. Send `BASE..HEAD` and one line on what the change is for; NOT the brief and NOT your narrative (the author's reasons are exactly what a comment launders into the code). Hands back **verdicts** — KILL, ENCODE, SUPPRESSION, KEEP?. **Skip it by rule** when no hunk in `BASE..HEAD` adds, changes, or sits under a comment and the touched files hold no suppression: write `no-comments-review: skipped — no comment added, changed, or above a changed line in BASE..HEAD; no suppression in the <n> touched files` under the round header in that lens's record, and dispatch nothing.
-- **`vsa-review`** — "does this code live with the code it changes with?", the slice-placement lens. Send `BASE..HEAD` and one line on what the change is for; NOT the brief and NOT your narrative (placement is judged against the standard, not the author's reasons). Hands back **verdicts** — MOVE, CROSS, BOUNDARY — and a sweep block. **Skip it by rule** when every touched file is on the lens's own floor: write `vsa-review: skipped — <n> files, all floor` under the round header in that lens's record, and dispatch nothing.
+- **`no-comments-review`** — "what does it claim about itself that nothing checks?", the comment-as-claim lens. Send `BASE..HEAD` and one line on what the change is for; NOT the brief and NOT your narrative (the author's reasons are exactly what a comment launders into the code). Hands back **verdicts** — KILL, ENCODE, SUPPRESSION, KEEP?. **Skip it by rule** when no hunk in `BASE..HEAD` adds, changes, or sits under a comment and the touched files hold no suppression: write `no-comments-review: skipped — no comment added, changed, or above a changed line in BASE..HEAD; no suppression in the <n> touched files` in the worklog, and dispatch nothing.
+- **`vsa-review`** — "does this code live with the code it changes with?", the slice-placement lens. Send `BASE..HEAD` and one line on what the change is for; NOT the brief and NOT your narrative (placement is judged against the standard, not the author's reasons). Hands back **verdicts** — MOVE, CROSS, BOUNDARY — and a sweep block. **Skip it by rule** when every touched file is on the lens's own floor: write `vsa-review: skipped — <n> files, all floor` in the worklog, and dispatch nothing.
 
-Tell each reviewer the file to write and the header to open it with —
-`.ratchet/review/<task-id>-<lens>.md`, lens = the reviewer's skill name:
+Give each reviewer run its own record file, and the header to open it with:
+`.ratchet/review/<task-id>-<lens>-r<N>.md`
+
+- `<lens>` — the reviewer's skill name; a reviewer with no skill takes the name you give it.
+- `r<N>` — the review round on this task, `r1` first. Every run over the same `BASE..HEAD` shares that round's `r<N>`, whenever it is dispatched; a round over a diff that has changed since takes the next number.
+- an optional `-<suffix>` after `r<N>`, for a run that is not a lens's plain run over the whole diff: `-r1-auth` (round 1's second pass over the auth files), `-r2-recheck` (a round 2 that re-checks round 1's fixes and nothing else).
+
+List the task's record files and assign every name before dispatch, so no two runs share one.
 
 ```
 ## [YYYY-MM-DD HH:MM] <round label> (BASE..HEAD)
-reviewer: <lens> (subagent | self-pass)
+reviewer: <lens>
 ```
 
-Each appends its own findings there before returning. Anything handed back unwritten, you write —
-verbatim, before you triage.
+Each run creates its file and writes its findings there before returning; a reviewer handed a path that already exists stops and says so. Anything handed back unwritten, you write —
+verbatim, into that run's file, before you triage. Write the round's `r<N>` beside each skip line.
 
-Parallel-safe per `delegating-to-agents`: every lens reads the same diff and write disjoint record files (so an extra pass needs its own lens name); a lens that wrote outside its record is a failed delegation (`delegating-to-agents` Step 3) — one re-dispatch, failure named. Every lens feeds Step 2.
+Parallel-safe per `delegating-to-agents`: every lens reads the same diff and writes a record file no other run has; a lens that wrote outside its record is a failed delegation (`delegating-to-agents` Step 3) — one re-dispatch, failure named. A lens whose re-dispatch also fails is a lens not run: the stop above applies, and the do-it-yourself fallback in `delegating-to-agents` never covers a lens. Every lens feeds Step 2.
 
 Every lens brief names any seam this diff adds with no caller BY DESIGN — consumer in another active task, or the next step — and why the caller cannot ship here; unnamed, it reads as dead code to every lens.
 
 **Risk surfaces get a second, independent pass** — auth, payments, migrations, secrets, concurrency, public APIs. It is mandatory on those files and it comes from a different subagent or the user, per the brief's risk notes. `fresh-eyes-review` reports the surfaces it found precisely so you know what to order; a diff you *know* touches one doesn't wait for permission.
-
-No subagent available → run each of those lenses yourself, as separate passes in this order, per each skill's own self-pass note; `vsa-review` has none and runs last, after `ponytail-review`, leaving out any unit on ponytail's delete-list. One pass wearing every hat is not the lenses.
 
 ### Step 2 — Triage and resolve
 
@@ -89,7 +95,8 @@ as triage resolves each item, insert one line beneath it, editing nothing else i
 
 | Thought | Reality |
 |---|---|
-| "I just wrote it, I know it's right" | That's the disqualification, not the credential. Fresh eyes or fresh pass — pick one. |
+| "I just wrote it, I know it's right" | That's the disqualification, not the credential. |
+| "No subagent here, so I'll review it carefully myself" | A careful self-review is still the author grading the author. Mark the task blocked and say so. |
 | "Review will just slow down landing" | Tier 0/1 doesn't require this skill. Tier 2+ earned it by being big enough to be wrong in expensive ways. |
 | "The reviewer is a bot, just do what it says" | Verified-then-applied beats applied-then-broken. Every suggestion gets checked against the repo first. |
 | "I'll fix the minor stuff later" | Fine — "later" is a worklog line, not a memory. Unwritten laters don't exist. |

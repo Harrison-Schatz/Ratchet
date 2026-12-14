@@ -16,7 +16,7 @@ The conversation is volatile memory; `.ratchet/` is disk. Anything a fresh sessi
 ├── STATE.md        # ROSTER — index of all active tasks (one row each). Overwritten.
 ├── state/          # <task-id>.md — one per active task: that task's full snapshot
 ├── worklog/        # <task-id>.md — one append-only journal per task
-├── review/         # <task-id>-<lens>.md — findings from each review round, verbatim + disposition
+├── review/         # <task-id>-<lens>-r<N>.md — one file per reviewer run: its findings, verbatim + disposition
 ├── LESSONS.md      # project rules earned from retrospectives (see retrospecting)
 ├── CONFIG.md       # project settings the user approved; Standards: which review standards the project follows (see reviewing-the-diff)
 ├── briefs/         # <task-id>-brief.md
@@ -31,7 +31,7 @@ Blank templates for every file above except `issues/` (`writing-the-issue` owns 
 ## What goes where — the only rule you need
 
 - **Will a fresh session need it to act correctly *right now*?** → the task's `state/<task-id>.md` (and its roster row in STATE.md)
-- **Findings from a review round?** → the task's `review/<task-id>-<lens>.md` (the reviewer writes it; survives the task's close)
+- **Findings from a review round?** → one file per reviewer run, `review/<task-id>-<lens>-r<N>.md` (the reviewer writes it; survives the task's close)
 - **Might anyone need to know it happened?** → the task's `worklog/<task-id>.md`
 - **Should every future session change behavior because of it?** → LESSONS.md (via `retrospecting` — don't write it directly mid-task)
 - **A project-wide setting the user decides?** → CONFIG.md. Ask first, naming the setting and the exact change; write it only on the user's approval.
@@ -148,7 +148,7 @@ Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocke
 | Non-obvious choice made | worklog `decision` (one line: what + why) |
 | Reality contradicted an assumption | worklog `surprise` (then `replanning-on-surprise`) |
 | Waiting on the user | task state file `blocked` + worklog `blocked` |
-| Finding triaged | its `→ disposition:` line in the review record `review/<task-id>-<lens>.md` (mechanics: `reviewing-the-diff`) |
+| Finding triaged | its `→ disposition:` line in the review record that holds it, `review/<task-id>-<lens>-r<N>.md` (mechanics: `reviewing-the-diff`) |
 | Gate passed, change landed | worklog `done`; row leaves roster; state file archived (the worklog file stays as the record) |
 
 Tier 0 writes exactly one line to its `worklog/<task-id>.md` at the end (`done`, with its evidence) and touches nothing else. If no `.ratchet/` exists yet, Tier 0 does not create it — the evidence line goes in the commit message and the report to the user; the directory (and the task's `worklog/` file) is born at the first Tier 1+ task.

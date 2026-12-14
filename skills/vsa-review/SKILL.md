@@ -105,7 +105,7 @@ co-change:    <pair: ratio | insufficient history> | n/a — one slice touched
 
 A record that cannot show the sweep ran cannot tell "none" from "did not look".
 
-**Append** this output to the review record you were given, under the header you were given, never touching an earlier section. If you cannot write it, hand the findings back and say they went unrecorded.
+**Write** this output to the record file you were given, opening it with the header you were given. The file is new and yours alone: if it already exists, stop and say so. If you cannot write it, hand the findings back and say they went unrecorded.
 
 ## Rules
 
@@ -113,3 +113,4 @@ A record that cannot show the sweep ran cannot tell "none" from "did not look".
 - **Sweep, and name what you swept — and what a sweep cannot see.** Sweep imports in every form the touched files use, and entry points by definition. Where the repo wires either in a way a grep cannot see — path aliases, DI, convention routing — read the wiring by hand and say so in the sweep block.
 - **Read-only over the code.** Your review record is the one file you may write.
 - **Review the placement, not the author.**
+- **This lens runs only in a subagent dispatched for it.** Dispatched with a diff and a record file: that is you, so run it and dispatch no one. Asked for it any other way: dispatch one. `reviewing-the-diff` (Step 1) holds the rule, and what happens when none is available.
