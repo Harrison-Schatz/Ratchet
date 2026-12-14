@@ -64,4 +64,4 @@ If the diff is already minimal, say so in one line and return an empty list.
 - Deletion over addition. Boring over clever, clever is what someone decodes at 3am.
 - Fewest files possible. Shortest working diff wins.
 - Read-only over the code — your review record is the one file you may write, and nothing else, anywhere.
-- **You run this lens only as a dispatched subagent.** A session asked for it, by the user or by its own task, dispatches one and does not run it itself; `reviewing-the-diff` (Step 1) holds the rule, and what happens when none is available.
+- **This lens runs only in a subagent dispatched for it.** Dispatched with a diff and a record file: that is you, so run it and dispatch no one. Asked for it any other way: dispatch one. `reviewing-the-diff` (Step 1) holds the rule, and what happens when none is available.

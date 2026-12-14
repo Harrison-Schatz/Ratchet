@@ -40,12 +40,12 @@ Then one subagent per lens whose standard is on (per `delegating-to-agents`), sa
 - **`no-comments-review`** — "what does it claim about itself that nothing checks?", the comment-as-claim lens. Send `BASE..HEAD` and one line on what the change is for; NOT the brief and NOT your narrative (the author's reasons are exactly what a comment launders into the code). Hands back **verdicts** — KILL, ENCODE, SUPPRESSION, KEEP?. **Skip it by rule** when no hunk in `BASE..HEAD` adds, changes, or sits under a comment and the touched files hold no suppression: write `no-comments-review: skipped — no comment added, changed, or above a changed line in BASE..HEAD; no suppression in the <n> touched files` in the worklog, and dispatch nothing.
 - **`vsa-review`** — "does this code live with the code it changes with?", the slice-placement lens. Send `BASE..HEAD` and one line on what the change is for; NOT the brief and NOT your narrative (placement is judged against the standard, not the author's reasons). Hands back **verdicts** — MOVE, CROSS, BOUNDARY — and a sweep block. **Skip it by rule** when every touched file is on the lens's own floor: write `vsa-review: skipped — <n> files, all floor` in the worklog, and dispatch nothing.
 
-Give each reviewer run a record file of its own, and the header to open it with. One file per run:
+Give each reviewer run its own record file, and the header to open it with:
 `.ratchet/review/<task-id>-<lens>-r<N>.md`
 
-- `<lens>` — the reviewer's skill name. A pass with no skill of its own (a risk-surface second pass, a lens the user asked for) takes the name you give it.
-- `r<N>` — the review round on this task: one more than the highest `r<N>` among the task's record files, `r1` when it has none. Every lens dispatched together shares it.
-- an optional `-<suffix>` after `r<N>`, for a run that is not a plain round over the whole diff: `-r1-auth` (a second pass over the auth files), `-r2-recheck`.
+- `<lens>` — the reviewer's skill name; a reviewer with no skill takes the name you give it.
+- `r<N>` — the review round on this task, `r1` first. Every run over the same `BASE..HEAD` shares that round's `r<N>`, whenever it is dispatched; a round over a diff that has changed since takes the next number.
+- an optional `-<suffix>` after `r<N>`, for a run that is not a lens's plain run over the whole diff: `-r1-auth` (round 1's second pass over the auth files), `-r2-recheck` (a round 2 that re-checks round 1's fixes and nothing else).
 
 List the task's record files and assign every name before dispatch, so no two runs share one.
 
@@ -55,9 +55,9 @@ reviewer: <lens>
 ```
 
 Each run creates its file and writes its findings there before returning; a reviewer handed a path that already exists stops and says so. Anything handed back unwritten, you write —
-verbatim, into that run's file, before you triage. An earlier run's file takes nothing new but disposition lines (Step 2). A skipped lens has no run and so no file, which is why its skip line goes in the worklog; write the round's `r<N>` beside it.
+verbatim, into that run's file, before you triage. Write the round's `r<N>` beside each skip line.
 
-Parallel-safe per `delegating-to-agents`: every lens reads the same diff and writes a record file no other run has; a lens that wrote outside its record is a failed delegation (`delegating-to-agents` Step 3) — one re-dispatch, failure named. Every lens feeds Step 2.
+Parallel-safe per `delegating-to-agents`: every lens reads the same diff and writes a record file no other run has; a lens that wrote outside its record is a failed delegation (`delegating-to-agents` Step 3) — one re-dispatch, failure named. A lens whose re-dispatch also fails is a lens not run: the stop above applies, and the do-it-yourself fallback in `delegating-to-agents` never covers a lens. Every lens feeds Step 2.
 
 Every lens brief names any seam this diff adds with no caller BY DESIGN — consumer in another active task, or the next step — and why the caller cannot ship here; unnamed, it reads as dead code to every lens.
 
@@ -95,7 +95,7 @@ as triage resolves each item, insert one line beneath it, editing nothing else i
 
 | Thought | Reality |
 |---|---|
-| "I just wrote it, I know it's right" | That's the disqualification, not the credential. Fresh eyes come from a subagent; yours are not on offer. |
+| "I just wrote it, I know it's right" | That's the disqualification, not the credential. |
 | "No subagent here, so I'll review it carefully myself" | A careful self-review is still the author grading the author. Mark the task blocked and say so. |
 | "Review will just slow down landing" | Tier 0/1 doesn't require this skill. Tier 2+ earned it by being big enough to be wrong in expensive ways. |
 | "The reviewer is a bot, just do what it says" | Verified-then-applied beats applied-then-broken. Every suggestion gets checked against the repo first. |

@@ -113,4 +113,4 @@ A record that cannot show the sweep ran cannot tell "none" from "did not look".
 - **Sweep, and name what you swept — and what a sweep cannot see.** Sweep imports in every form the touched files use, and entry points by definition. Where the repo wires either in a way a grep cannot see — path aliases, DI, convention routing — read the wiring by hand and say so in the sweep block.
 - **Read-only over the code.** Your review record is the one file you may write.
 - **Review the placement, not the author.**
-- **You run this lens only as a dispatched subagent.** A session asked for it, by the user or by its own task, dispatches one and does not run it itself; `reviewing-the-diff` (Step 1) holds the rule, and what happens when none is available.
+- **This lens runs only in a subagent dispatched for it.** Dispatched with a diff and a record file: that is you, so run it and dispatch no one. Asked for it any other way: dispatch one. `reviewing-the-diff` (Step 1) holds the rule, and what happens when none is available.

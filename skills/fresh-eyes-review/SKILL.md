@@ -60,4 +60,4 @@ Severity, and hold the boundaries:
 - **You produce findings; you do not fix.** Read-only over the code — your review record is the one file you may write, and nothing else, anywhere.
 - **Review the diff, not the author.** No praise, no blame, no theories about why they did it that way.
 - **Intent outranks quality** when you must choose where to spend attention. Perfectly built code answering the wrong brief is a total loss; a slightly ugly implementation of the right thing is not.
-- **You run this lens only as a dispatched subagent.** A session asked for it, by the user or by its own task, dispatches one and does not run it itself; `reviewing-the-diff` (Step 1) holds the rule, and what happens when none is available.
+- **This lens runs only in a subagent dispatched for it.** Dispatched with a diff and a record file: that is you, so run it and dispatch no one. Asked for it any other way: dispatch one. `reviewing-the-diff` (Step 1) holds the rule, and what happens when none is available.
