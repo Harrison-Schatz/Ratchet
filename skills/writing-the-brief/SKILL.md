@@ -1,6 +1,6 @@
 ---
 name: writing-the-brief
-description: Use when a task has been sized Tier 2 or 3, or a milestone Tier 2, when the user asks to "build", "add", "create", or "redesign" something with real ambiguity, or when you catch yourself guessing what the user actually wants. The brief is the contract that prevents building the wrong thing — do not start planning or coding a Tier 2+ task without one.
+description: Use when work has been sized Tier 2 or 3, when the user asks to "build", "add", "create", or "redesign" something with real ambiguity, or when you catch yourself guessing what the user actually wants. The brief is the contract that prevents building the wrong thing — do not start planning or coding a Tier 2+ task without one.
 ---
 
 # Writing the Brief
@@ -62,22 +62,22 @@ For **Tier 3**, add a `## Milestones` section: the parts that each ship alone, o
 
 **A Tier 2 milestone gets a brief of its own:** the format above, at whatever length the work needs, in `.ratchet/briefs/<task-id>-m<N>-brief.md`. Never add it to the parent's file or to any other brief's.
 
-- Under the title: `Parent: .ratchet/briefs/<task-id>-brief.md — checks <n>, <n>`, the parent checks this milestone serves.
-- Under Acceptance checks, quote each of those word for word with its number, then write the milestone's own checks. Covering less than a quoted check asks is a question for the user, never a silent choice. A part that another milestone in the list covers is not less: name that milestone under Out of scope.
+- Under the title: `Parent: .ratchet/briefs/<task-id>-brief.md`.
+- Under Acceptance checks, quote each parent check this milestone serves word for word with its number, then write the milestone's own checks. Covering less than a quoted check asks is a question for the user, never a silent choice. A part that another milestone's line in the parent's list covers is not less: name that milestone under Out of scope.
 - The parent's out-of-scope list and risk notes bind the milestone too.
 
 ## Step 5 — Confirm
 
 Show the user the brief (inline summary plus file path). Ask for approval or edits. **This is a blocking gate for Tier 2/3** — the one place Ratchet always waits, because intent is the one thing you cannot verify from the repo.
 
-A **standing approval** ("I approve all briefs from here on") skips the wait, never the writing. Write the brief, record the approval under its title (`status: APPROVED <date> by standing approval, given <where>`), show it, and continue. It covers a changed milestone list too. It never covers doing less than a parent check asks.
+A **standing approval** ("I approve all briefs from here on") skips the wait, never the writing: record it under the brief's title (`status: APPROVED <date> by standing approval, given <where>`), show the brief, and continue. It covers a changed milestone list, never doing less than a parent check asks.
 
-If the user is unavailable (autonomous run): record your interpretation and assumptions in the brief under `## Assumed without confirmation`, proceed, and treat any later evidence contradicting an assumption as a mandatory `replanning-on-surprise` stop.
+If the user is unavailable (autonomous run): record your interpretation and assumptions in the brief under `## Assumed without confirmation`, proceed, and treat any later evidence contradicting an assumption as a mandatory `replanning-on-surprise` stop. Doing less than a parent check asks is never assumed: mark the task `blocked` with the question.
 
 ## Step 6 — Hand off
 
-- **Tier 2 brief approved, a milestone's included:** update `.ratchet/STATE.md` (phase: `planning`), then invoke `planning-the-work`, the ONLY skill that follows it.
-- **Tier 3 brief approved:** invoke `sizing-the-task` for the first milestone. A Tier 3 task has no plan file of its own; the milestone list is its plan.
+- **Tier 2 brief approved:** update `.ratchet/STATE.md` (phase: `planning`), then invoke `planning-the-work`, the ONLY skill that follows it.
+- **Tier 3 brief approved:** record the approval under its title, set phase `sizing`, then invoke `sizing-the-task` for the next milestone in its list. A Tier 3 task has no plan file of its own; the milestone list is its plan.
 
 ## Stop conditions
 

@@ -1,6 +1,6 @@
 ---
 name: planning-the-work
-description: Use when a Tier 2 brief has been approved, a task's or a milestone's, and before any implementation code is written. Also use when handed an external spec or requirements doc for multi-step work. Produces the step sequence that executing-with-checkpoints will run — do not start building a Tier 2+ task from the brief alone.
+description: Use when a Tier 2 brief has been approved and before any implementation code is written. Also use when handed an external spec or requirements doc for multi-step work. Produces the step sequence that executing-with-checkpoints will run — do not start building a Tier 2+ task from the brief alone.
 ---
 
 # Planning the Work
@@ -62,7 +62,7 @@ Update the task's state file and roster row: phase `executing`, step `0 of N`, p
 ## Stop conditions
 
 - A step requires an architectural decision the brief didn't settle → back to `writing-the-brief` (amend, reconfirm that section only).
-- The plan exceeds ~10 steps → the work is Tier 3 in disguise; re-run `sizing-the-task`: a task decomposes into milestones, a milestone is split.
+- The plan exceeds ~10 steps → the work is Tier 3 in disguise; re-run `sizing-the-task`.
 
 ## Rationalization check
 

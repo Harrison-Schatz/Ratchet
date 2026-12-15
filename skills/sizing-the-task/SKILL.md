@@ -61,10 +61,10 @@ When honestly unsure between two tiers, take the higher one — escalating later
 
 ## Sizing a milestone
 
-Each milestone of a Tier 3 task goes through Steps 1–4 on its own, right before work starts on it. From there to landing, the milestone's own tier, not the parent's 3, decides its process in every skill.
+Each milestone of a Tier 3 task goes through Steps 1–4 on its own, right before work starts on it. From there to landing, the milestone's own tier, not the parent's 3, decides its process in every skill. It keeps the task's id, roster row and worklog, and "second surprise" means the second within the milestone.
 
-- **Always in writing,** at every tier including 0: an entry in the task's worklog with the header `— sizing (M<N>)` and the same three lines. At Tier 1 those lines are its Definition of Done.
-- **Never Tier 3.** A milestone that sizes Tier 3, now or mid-work, is split. Stop, log it as `— split (M<N>)` (not as a sizing: each part still owes its own), replace it in the parent brief's `## Milestones` list with siblings that each ship alone, get the changed list approved (`writing-the-brief` Step 5), then size the first of them. A milestone never has milestones of its own.
+- **Always in writing,** at every tier including 0: the three-line Step 3 entry, headed `— sizing (M<N>)`, in the task's worklog.
+- **Never Tier 3.** A milestone that sizes Tier 3, now or mid-work, is split. Stop, log it as `— escalation (M<N>)` to Tier 3, naming the parts, replace it in the parent brief's `## Milestones` list with siblings that each ship alone, get the changed list approved (`writing-the-brief` Step 5), then size the first of them. A brief and plan it already had are rewritten to the first part's scope, and the brief is approved again. A milestone never has milestones of its own.
 - **Numbers never move.** In a split, the first part keeps the number and each new part takes the next unused one. The order of the list, not the number, says what comes next: splitting M3 of M1–M5 gives M1, M2, M3, M6, M4, M5.
 
 ## Re-sizing mid-task (the escape hatch)
@@ -77,10 +77,9 @@ Re-run this skill IMMEDIATELY when any trigger fires:
 | You discover a risk surface mid-change | to Tier 2 minimum |
 | You cannot write an acceptance check without guessing intent | to Tier 2 (you need a brief) |
 | Second surprise on the same task (see `replanning-on-surprise`) | up one tier |
-| A milestone would go up to Tier 3 | split it ("Sizing a milestone") |
 | The "feature" turned out to be a rename | down, with a stated reason |
 
-Escalation procedure: stop work, append a worklog entry (`— escalation`, old tier → new tier, the trigger), keep all work that survives, then enter the new tier's path where it makes sense (usually `writing-the-brief` — the brief can be written around work already done). De-escalation requires the same entry with the reason.
+Escalation procedure: stop work, append a worklog entry (`— escalation`, old tier → new tier, the trigger), keep all work that survives, then enter the new tier's path where it makes sense (usually `writing-the-brief` — the brief can be written around work already done). De-escalation requires the same entry with the reason. A milestone's entry is headed `— escalation (M<N>)`, and its move to Tier 3 is a split ("Sizing a milestone").
 
 ## Stop conditions
 

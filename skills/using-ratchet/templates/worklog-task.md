@@ -3,14 +3,14 @@
      Delete this comment when you copy. -->
 # Worklog: <task-id>   <!-- optional: title line -->
 
-<!-- entry shapes, not a sequence: copy the one you need per event, append it, keep no unused stub. A milestone's sizing, split, gate and done entries name it: "sizing (M<N>)" -->
+<!-- entry shapes, not a sequence: copy the one you need per event, append it, keep no unused stub. A milestone's sizing, escalation, gate and done entries name it: "sizing (M<N>)" -->
 
 ## [<YYYY-MM-DD HH:MM>] <task-id> — sizing
 Tier <1-3; a milestone 0-2>. Goal: <one sentence>.
 Done when: <1-3 observable checks>
 Out of scope: <what you are explicitly NOT doing>
 
-## [<YYYY-MM-DD HH:MM>] <task-id> — <decision | surprise | split | blocked>
+## [<YYYY-MM-DD HH:MM>] <task-id> — <decision | surprise | blocked>
 <1-4 lines: what + why; link files rather than pasting them>
 
 ## [<YYYY-MM-DD HH:MM>] <task-id> — escalation

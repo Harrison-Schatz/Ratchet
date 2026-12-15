@@ -136,7 +136,7 @@ Google's refresh endpoint returns 204 with empty body, not the 200+JSON the plan
 assumed. Plan step 4 amended (see plan change log).
 ```
 
-Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `split`, `blocked`, `done`, `retro`. Keep entries to 1–4 lines; link to files rather than pasting them. **Evidence entries must contain the actual command and a verbatim result summary** — they are what `verifying-done` audits.
+Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocked`, `done`, `retro`. Keep entries to 1–4 lines; link to files rather than pasting them. **Evidence entries must contain the actual command and a verbatim result summary** — they are what `verifying-done` audits.
 
 ## When to write (checklist)
 
@@ -145,17 +145,16 @@ Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `split`
 | Moment | Write |
 |---|---|
 | Task sized | worklog `sizing` (+ DoD for Tier 1) ; roster row + `state/<id>.md` if Tier 2+ |
-| Milestone sized | worklog `sizing (M<N>)`; task state file: phase, pointers, next action |
-| Milestone split | worklog `split (M<N>)`; parent brief's milestone list; task state file: next action |
+| Milestone sized or split | worklog `sizing (M<N>)` or `escalation (M<N>)`; task state file: phase, pointers, next action |
 | Brief approved / plan written | task state file: phase change |
 | Plan step proven | worklog `evidence`; task state file: step tick + next action |
 | Non-obvious choice made | worklog `decision` (one line: what + why) |
 | Reality contradicted an assumption | worklog `surprise` (then `replanning-on-surprise`) |
 | Waiting on the user | task state file `blocked` + worklog `blocked` |
 | Finding triaged | its `→ disposition:` line in the review record that holds it, `review/<task-id>-<lens>-r<N>.md` (mechanics: `reviewing-the-diff`) |
-| Gate passed, change landed | worklog `done`; row leaves roster; state file archived (the worklog file stays as the record). A milestone landed: both stay while others are left (`landing-the-change` Step 3) |
+| Gate passed, change landed | worklog `done`; row leaves roster; state file archived (the worklog file stays as the record). A milestone: `landing-the-change` Step 3 |
 
-Tier 0 writes exactly one line to its `worklog/<task-id>.md` at the end (`done`, with its evidence) and touches nothing else. If no `.ratchet/` exists yet, Tier 0 does not create it — the evidence line goes in the commit message and the report to the user; the directory (and the task's `worklog/` file) is born at the first Tier 1+ task.
+Tier 0 writes exactly one line to its `worklog/<task-id>.md` at the end (`done`, with its evidence) and touches nothing else. A Tier 0 milestone also gets its sizing entry, its state file updates and `landing-the-change` Step 3. If no `.ratchet/` exists yet, Tier 0 does not create it — the evidence line goes in the commit message and the report to the user; the directory (and the task's `worklog/` file) is born at the first Tier 1+ task.
 
 ## Rationalization check
 

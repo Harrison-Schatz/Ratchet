@@ -15,7 +15,7 @@ A lesson that lives in the conversation dies with the conversation. This skill m
 
 Re-read this task's worklog entries. The signal lives in:
 - every `surprise` entry — what assumption broke? would a one-line warning have saved the detour?
-- every `escalation` or `split` — was the original sizing wrong in a way that will recur for this kind of task here?
+- every `escalation` — was the original sizing wrong in a way that will recur for this kind of task here?
 - the debugging trail — what did the root cause turn out to be, and what made it slow to find?
 - gate/review findings — anything that nearly shipped?
 - friction you remember that the record missed (note it now; also note the record missed it — that itself may be a lesson about worklog habits).

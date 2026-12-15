@@ -1,6 +1,6 @@
 ---
 name: executing-with-checkpoints
-description: Use when a Tier 2 plan exists, a task's or a milestone's, and it's time to build — "execute the plan", "go ahead", "start implementing". Runs the plan step by step with durable checkpoints so a dead session loses at most one step. Do not freestyle a Tier 2+ implementation outside this loop.
+description: Use when a Tier 2 plan exists and it's time to build — "execute the plan", "go ahead", "start implementing". Runs the plan step by step with durable checkpoints so a dead session loses at most one step. Do not freestyle a Tier 2+ implementation outside this loop.
 ---
 
 # Executing with Checkpoints
