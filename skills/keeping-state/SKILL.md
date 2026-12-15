@@ -136,7 +136,7 @@ Google's refresh endpoint returns 204 with empty body, not the 200+JSON the plan
 assumed. Plan step 4 amended (see plan change log).
 ```
 
-Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocked`, `done`, `retro`. Keep entries to 1–4 lines; link to files rather than pasting them. **Evidence entries must contain the actual command and a verbatim result summary** — they are what `verifying-done` audits.
+Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `split`, `blocked`, `done`, `retro`. Keep entries to 1–4 lines; link to files rather than pasting them. **Evidence entries must contain the actual command and a verbatim result summary** — they are what `verifying-done` audits.
 
 ## When to write (checklist)
 
@@ -146,6 +146,7 @@ Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocke
 |---|---|
 | Task sized | worklog `sizing` (+ DoD for Tier 1) ; roster row + `state/<id>.md` if Tier 2+ |
 | Milestone sized | worklog `sizing (M<N>)`; task state file: phase, pointers, next action |
+| Milestone split | worklog `split (M<N>)`; parent brief's milestone list; task state file: next action |
 | Brief approved / plan written | task state file: phase change |
 | Plan step proven | worklog `evidence`; task state file: step tick + next action |
 | Non-obvious choice made | worklog `decision` (one line: what + why) |
