@@ -20,7 +20,7 @@ The brief verbatim, the plan's step list and change log, and `BASE..HEAD`; for a
 - Every acceptance check implemented? Point at the code, per check.
 - Anything built that no check asked for? Scope creep — flag it, don't admire it. The out-of-scope list is binding.
 - Any requirement interpreted differently from the brief's words? Name the divergence; never reconcile it silently on the author's behalf.
-- A milestone's brief that asks less than a parent check it cites? That narrowing is a finding, even when the diff matches the milestone's brief.
+- A milestone's brief that asks less than a parent check it cites, and names no other milestone for the rest? That narrowing is a finding, even when the diff matches the milestone's brief.
 - Every plan change-log entry reflected in the diff? An amendment that didn't land is silent drift.
 
 ## Checklist 2 — Quality (against the craft)

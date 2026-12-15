@@ -91,7 +91,7 @@ worklog: .ratchet/worklog/2026-06-09-oauth-login.md
 review:  .ratchet/review/2026-06-09-oauth-login-*.md
 ```
 
-On a Tier 3 task, `parent:` points at the parent brief, and `brief:` and `plan:` at the current milestone's files.
+On a Tier 3 task, `tier:` stays 3 whatever the current milestone's tier, `parent:` points at the parent brief, and `brief:` and `plan:` at the current milestone's files.
 
 "Next action" is the most important line in the system: ONE imperative sentence a stranger could execute. "Continue working" is a violation; "Run step 4 of the plan; note the refresh endpoint returns 204 not 200 (worklog 15:30)" is the standard. A task with no work left does not sit idle-in-place — it LANDS: its row leaves the roster and its state file is archived/removed (see `landing-the-change`). An empty roster means nothing is active.
 

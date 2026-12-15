@@ -64,7 +64,7 @@ When honestly unsure between two tiers, take the higher one — escalating later
 Each milestone of a Tier 3 task goes through Steps 1–4 on its own, right before work starts on it. From there to landing, the milestone's own tier, not the parent's 3, decides its process in every skill.
 
 - **Always in writing,** at every tier including 0: an entry in the task's worklog with the header `— sizing (M<N>)` and the same three lines. At Tier 1 those lines are its Definition of Done.
-- **Never Tier 3.** A milestone that sizes Tier 3, now or mid-work, is split. Stop, replace it in the parent brief's `## Milestones` list with siblings that each ship alone, get the changed list approved (`writing-the-brief` Step 5), then size the first of them. A milestone never has milestones of its own.
+- **Never Tier 3.** A milestone that sizes Tier 3, now or mid-work, is split. Stop, log it as `— split (M<N>)` (not as a sizing: each part still owes its own), replace it in the parent brief's `## Milestones` list with siblings that each ship alone, get the changed list approved (`writing-the-brief` Step 5), then size the first of them. A milestone never has milestones of its own.
 - **Numbers never move.** In a split, the first part keeps the number and each new part takes the next unused one. The order of the list, not the number, says what comes next: splitting M3 of M1–M5 gives M1, M2, M3, M6, M4, M5.
 
 ## Re-sizing mid-task (the escape hatch)

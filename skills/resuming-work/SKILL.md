@@ -45,6 +45,7 @@ git log --oneline -10       # do commits match the plan's checkpointed steps?
 ## Step 4 — Continue
 
 - The state file's **Blocked on** names a question → check whether the blocking answer has arrived (in the user's message, or overtaken by events). If not, ask it again — once — and stop.
+- The recorded branch's PR has merged and the worklog has no `done` entry for it → `landing-the-change` Step 3, whatever the phase says.
 - A Tier 3 task between milestones (its brief approved, none in progress, some left in its list), whatever the phase says → `sizing-the-task` for the next one.
 - phase `executing` → re-enter `executing-with-checkpoints` at the recorded step.
 - phase `briefing`/`planning` → re-enter that skill where its artifact left off.
