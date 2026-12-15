@@ -18,7 +18,7 @@ Spend a few minutes in the codebase first: relevant modules, existing patterns, 
 - One question per message; prefer concrete options over open-ended ("A: store tokens in session, B: in DB — B survives restarts, costs a table. I'd pick B").
 - Ask only about: purpose, hard constraints, success criteria, and any risk-surface decisions (auth, data, money). Skip what the codebase or conventions already answer.
 - **Never ask the user to answer a UI/UX question in words.** Layout, interaction flow, "does this feel right," visual hierarchy — these cannot be answered accurately in text by either party. If a question on your list is really a UI/UX question, don't ask it; route it to `prototyping-to-decide` and replace the question with a one-line note: "UX question — will resolve via prototype, not Q&A." The user reacts to something rendered, never to a description of it.
-- 2–5 questions is normal. Zero is fine if the request was detailed. Fifteen means the task is really Tier 3 — say so and decompose.
+- 2–5 questions is normal. Zero is fine if the request was detailed. Fifteen means it is really Tier 3 — say so and re-run `sizing-the-task`.
 
 ## Step 3 — Propose approaches when there's a real choice
 
