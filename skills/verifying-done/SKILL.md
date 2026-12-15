@@ -50,7 +50,7 @@ A claim above your evidence is capped: tests passing but acceptance check 4 unde
 
 - Proving command fails → not done. Back to the loop; anything not understood → `debugging-to-root-cause`. Do not weaken the test, the check, or the claim's wording to pass the gate.
 - An acceptance check turns out unverifiable as written → that's a brief defect: `replanning-on-surprise`, amend the check with the user's confirmation, then re-gate.
-- A parent check fails at the T3 gate → add a milestone for it to the parent's list (next unused number; the user approves the changed list), then `sizing-the-task`.
+- A parent check or the full suite fails at the T3 gate → add a milestone for it to the parent's list (next unused number; the user approves the changed list), then `sizing-the-task`.
 
 ## Handoff
 
