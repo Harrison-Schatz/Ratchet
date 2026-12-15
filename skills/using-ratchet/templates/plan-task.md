@@ -1,4 +1,4 @@
-<!-- Template for .ratchet/plans/<task-id>-plan.md. Format owned by `planning-the-work` (Step 2 — Write the plan).
+<!-- Template for .ratchet/plans/<task-id>-plan.md; a milestone's: <task-id>-m<N>-plan.md, its Brief line naming the milestone's brief. Format owned by `planning-the-work` (Step 2 — Write the plan).
      If this file and that skill disagree, the skill wins.
      Delete this comment when you copy. -->
 # Plan: <title>                    <!-- task-id matches the brief -->
