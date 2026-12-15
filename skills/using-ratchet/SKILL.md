@@ -45,7 +45,7 @@ The tier set by `sizing-the-task` determines the BUILD path:
 - **Tier 0 (patch):** implement directly → `verifying-done` (T0 evidence) → one line in its worklog file (`worklog/<task-id>.md`, or the commit message if no `.ratchet/` yet). Done. No brief, no plan, no questions. (Its changelog entry still rides the same commit — `writing-the-changelog`.)
 - **Tier 1 (task):** write Definition of Done in the task's worklog file → implement per `testing-by-default` → `verifying-done` (T1) → `landing-the-change`.
 - **Tier 2 (feature):** `writing-the-brief` → `planning-the-work` → `executing-with-checkpoints` → `verifying-done` (T2) → `landing-the-change` → `retrospecting`.
-- **Tier 3 (project):** as Tier 2, plus decomposition into milestones inside the brief; each milestone runs the Tier 2 loop.
+- **Tier 3 (project):** `writing-the-brief` (the parent brief, with its milestone list) → then for each milestone: `sizing-the-task`, and the path above for the tier it gets.
 
 ## Cross-cutting skills — fire on their trigger, at any phase
 
@@ -85,8 +85,8 @@ Blank templates for the `.ratchet/` files below ship with this skill under `temp
 | `state/<task-id>.md` | `templates/state-task.md` | `keeping-state` |
 | `worklog/<task-id>.md` | `templates/worklog-task.md` | `keeping-state`; entry shapes: `sizing-the-task`, `verifying-done`, `landing-the-change`, `retrospecting` |
 | `review/<task-id>-<lens>-r<N>.md` | `templates/review-task-lens.md` | `reviewing-the-diff`; each finding's shape: the reviewer's own skill (Output) |
-| `plans/<task-id>-plan.md` | `templates/plan-task.md` | `planning-the-work` |
-| `briefs/<task-id>-brief.md` | `templates/brief-task.md` | `writing-the-brief` |
+| `plans/<task-id>-plan.md`, `plans/<task-id>-m<N>-plan.md` | `templates/plan-task.md` | `planning-the-work` |
+| `briefs/<task-id>-brief.md`, `briefs/<task-id>-m<N>-brief.md` | `templates/brief-task.md` | `writing-the-brief` |
 
 ## If you're tempted to skip routing
 

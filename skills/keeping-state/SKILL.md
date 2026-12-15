@@ -19,8 +19,8 @@ The conversation is volatile memory; `.ratchet/` is disk. Anything a fresh sessi
 ├── review/         # <task-id>-<lens>-r<N>.md — one file per reviewer run: its findings, verbatim + disposition
 ├── LESSONS.md      # project rules earned from retrospectives (see retrospecting)
 ├── CONFIG.md       # project settings the user approved; Standards: which review standards the project follows (see reviewing-the-diff)
-├── briefs/         # <task-id>-brief.md
-├── plans/          # <task-id>-plan.md
+├── briefs/         # <task-id>-brief.md; a Tier 2 milestone's: <task-id>-m<N>-brief.md
+├── plans/          # <task-id>-plan.md; a Tier 2 milestone's: <task-id>-m<N>-plan.md
 └── issues/         # #N records — problems found while developing the application and not fixed now (writing-the-issue); README.md pins the status vocabulary, or points at the project's own tracker/corpus
 ```
 
@@ -91,6 +91,8 @@ worklog: .ratchet/worklog/2026-06-09-oauth-login.md
 review:  .ratchet/review/2026-06-09-oauth-login-*.md
 ```
 
+On a Tier 3 task, `parent:` points at the parent brief, and `brief:` and `plan:` at the current milestone's files.
+
 "Next action" is the most important line in the system: ONE imperative sentence a stranger could execute. "Continue working" is a violation; "Run step 4 of the plan; note the refresh endpoint returns 204 not 200 (worklog 15:30)" is the standard. A task with no work left does not sit idle-in-place — it LANDS: its row leaves the roster and its state file is archived/removed (see `landing-the-change`). An empty roster means nothing is active.
 
 ## Ownership — stay in your lane
@@ -143,13 +145,14 @@ Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocke
 | Moment | Write |
 |---|---|
 | Task sized | worklog `sizing` (+ DoD for Tier 1) ; roster row + `state/<id>.md` if Tier 2+ |
+| Milestone sized | worklog `sizing (M<N>)`; task state file: phase, pointers, next action |
 | Brief approved / plan written | task state file: phase change |
 | Plan step proven | worklog `evidence`; task state file: step tick + next action |
 | Non-obvious choice made | worklog `decision` (one line: what + why) |
 | Reality contradicted an assumption | worklog `surprise` (then `replanning-on-surprise`) |
 | Waiting on the user | task state file `blocked` + worklog `blocked` |
 | Finding triaged | its `→ disposition:` line in the review record that holds it, `review/<task-id>-<lens>-r<N>.md` (mechanics: `reviewing-the-diff`) |
-| Gate passed, change landed | worklog `done`; row leaves roster; state file archived (the worklog file stays as the record) |
+| Gate passed, change landed | worklog `done`; row leaves roster; state file archived (the worklog file stays as the record). A milestone landed: both stay while others are left (`landing-the-change` Step 3) |
 
 Tier 0 writes exactly one line to its `worklog/<task-id>.md` at the end (`done`, with its evidence) and touches nothing else. If no `.ratchet/` exists yet, Tier 0 does not create it — the evidence line goes in the commit message and the report to the user; the directory (and the task's `worklog/` file) is born at the first Tier 1+ task.
 

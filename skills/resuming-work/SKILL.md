@@ -15,7 +15,7 @@ First identify WHICH task you're resuming: the user names it, you own a row in t
 roster, or there's exactly one active row. Then, in order:
 1. `.ratchet/STATE.md` (roster) → find your task's row, then read `.ratchet/state/<task-id>.md` — phase, step, next action, blockers, owned paths.
 2. `.ratchet/LESSONS.md` — rules that bind you this session.
-3. That task's brief and plan (pointers in its state file), including the plan's **change log**.
+3. That task's brief and plan (pointers in its state file), including the plan's **change log**. On a Tier 3 task: the parent brief, plus the current milestone's brief and plan.
 4. The task's worklog file `.ratchet/worklog/<task-id>.md` — decisions and surprises are context the plan alone won't give you.
 5. Its review records `.ratchet/review/<task-id>-*.md` — bare findings are the work left; a `FIXED @` line records what was true at that commit, so re-check it against HEAD before trusting it.
 
@@ -45,6 +45,7 @@ git log --oneline -10       # do commits match the plan's checkpointed steps?
 ## Step 4 — Continue
 
 - The state file's **Blocked on** names a question → check whether the blocking answer has arrived (in the user's message, or overtaken by events). If not, ask it again — once — and stop.
+- A Tier 3 task between milestones (its brief approved, none in progress, some left in its list), whatever the phase says → `sizing-the-task` for the next one.
 - phase `executing` → re-enter `executing-with-checkpoints` at the recorded step.
 - phase `briefing`/`planning` → re-enter that skill where its artifact left off.
 - phase `verifying`/`landing` → `verifying-done` (gates re-run from scratch; stale evidence is no evidence).

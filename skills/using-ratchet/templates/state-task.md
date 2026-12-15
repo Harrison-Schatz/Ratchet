@@ -20,6 +20,7 @@ PR: <url>                                      <!-- optional: once opened -->
 <nothing | the specific question + who can answer it>
 
 ## Pointers
+parent:  .ratchet/briefs/<task-id>-brief.md   <!-- Tier 3 only; brief and plan then name the current milestone's files -->
 brief:   .ratchet/briefs/<task-id>-brief.md
 plan:    .ratchet/plans/<task-id>-plan.md
 worklog: .ratchet/worklog/<task-id>.md
