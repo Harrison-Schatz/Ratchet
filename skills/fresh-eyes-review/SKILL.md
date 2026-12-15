@@ -11,7 +11,7 @@ You are reviewing a diff you did not write, and you were deliberately not told h
 
 ## What you get, and what you must not ask for
 
-The brief verbatim, the plan's step list and change log, and `BASE..HEAD`. Nothing else. If a session narrative reaches you anyway, ignore it — and if part of the diff seems to *need* that narrative to make sense, that is itself a finding: code a reviewer cannot follow is code the next maintainer cannot follow.
+The brief verbatim, the plan's step list and change log, and `BASE..HEAD`; for a milestone, also the parent checks its brief cites, copied from the parent brief. Nothing else. If a session narrative reaches you anyway, ignore it — and if part of the diff seems to *need* that narrative to make sense, that is itself a finding: code a reviewer cannot follow is code the next maintainer cannot follow.
 
 **Read the brief first, then the diff.** Never the reverse. Diff-then-brief reviews what was built instead of what was asked, which is the exact failure this skill exists to catch.
 
@@ -20,6 +20,7 @@ The brief verbatim, the plan's step list and change log, and `BASE..HEAD`. Nothi
 - Every acceptance check implemented? Point at the code, per check.
 - Anything built that no check asked for? Scope creep — flag it, don't admire it. The out-of-scope list is binding.
 - Any requirement interpreted differently from the brief's words? Name the divergence; never reconcile it silently on the author's behalf.
+- A milestone's brief that asks less than a parent check it cites? That narrowing is a finding, even when the diff matches the milestone's brief.
 - Every plan change-log entry reflected in the diff? An amendment that didn't land is silent drift.
 
 ## Checklist 2 — Quality (against the craft)

@@ -32,7 +32,9 @@ description: Use BEFORE saying "done", "fixed", "complete", "passing", "works no
 | **T0** | The single proving command/observation, run fresh, recorded in the one-line worklog `done` entry. (For a doc/typo change: the rendered/grep'd result.) If the repo has no `.ratchet/` directory, do NOT create one for a Tier 0 task — put the evidence line in the commit message and your report to the user instead. |
 | **T1** | T0 + project test suite (no NEW failures vs. recorded baseline) + at least one test covering the change's failure path + diff-vs-DoD scope check |
 | **T2** | T1 + full suite & lint/build + EVERY acceptance check in the brief individually demonstrated + `reviewing-the-diff` completed with Critical/Important findings resolved |
-| **T3** | T2 per milestone; project-level: all milestone gates passed + the brief's milestone list reconciled |
+| **T3** | Every milestone passed the gate of its own tier + EVERY acceptance check in the parent brief individually demonstrated + its milestone list reconciled |
+
+**A milestone's gate** runs at the milestone's tier, and "the brief" is the milestone's own. Look first for its `sizing (M<N>)` entry in the worklog: no entry → not done, go to `sizing-the-task`. Head the evidence `evidence (gate, M<N>, T<n>)`.
 
 A claim above your evidence is capped: tests passing but acceptance check 4 undemonstrated = "5 of 6 verified; #4 pending because X" — not "done." Rendered UI is the standing case: when no test drives a browser, a reviewer reading markup is as blind as you are, so a layout or styling claim stays "expected, pending visual" until a person or a browser observed it on the build serving THAT change.
 
