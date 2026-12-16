@@ -3,7 +3,7 @@
      Delete this comment when you copy. -->
 # Brief: <title>            <!-- task-id: YYYY-MM-DD-slug -->
 status: <draft | APPROVED <YYYY-MM-DD> by <who>>   <!-- optional: approval record -->
-Parent: .ratchet/briefs/<task-id>-brief.md   <!-- a milestone's brief only -->
+parent: .ratchet/briefs/<task-id>-brief.md   <!-- milestone brief only; otherwise delete this line -->
 
 ## Goal
 <2-4 sentences: what exists when this is done, and why it's wanted>

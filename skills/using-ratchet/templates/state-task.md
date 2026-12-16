@@ -5,7 +5,7 @@
 updated: <YYYY-MM-DD HH:MM>
 owner: <person or agent name>
 tier: <2 | 3>
-phase: <sizing | briefing | planning | executing | verifying | landing | retro>
+phase: <sizing | briefing | planning | executing | verifying | landing | retro | done>
 step: <N> of <M>
 branch: <branch name>
 owned paths: <repo-relative glob>, <repo-relative glob>

@@ -2,6 +2,12 @@
 
 Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated ISO 8601.
 
+## 0.7.1 — 2026-12-16
+
+### Changed
+- A finished task's state file now stays in `.ratchet/state/`, marked `phase: done`, instead of being archived or deleted; no file under `.ratchet/` is ever deleted. (#17)
+- The brief template's `parent:` line now says to delete it in a brief that is not a milestone's. (#17)
+
 ## 0.7.0 — 2026-12-16
 
 ### Added
