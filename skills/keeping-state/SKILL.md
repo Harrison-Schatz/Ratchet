@@ -14,7 +14,7 @@ The conversation is volatile memory; `.ratchet/` is disk. Anything a fresh sessi
 ```
 .ratchet/
 ├── STATE.md        # ROSTER — index of all active tasks (one row each). Overwritten.
-├── state/          # <task-id>.md — one per active task: that task's full snapshot
+├── state/          # <task-id>.md — one per task: its full snapshot, kept after the task closes
 ├── worklog/        # <task-id>.md — one append-only journal per task
 ├── review/         # <task-id>-<lens>-r<N>.md — one file per reviewer run: its findings, verbatim + disposition
 ├── LESSONS.md      # project rules earned from retrospectives (see retrospecting)
@@ -23,6 +23,8 @@ The conversation is volatile memory; `.ratchet/` is disk. Anything a fresh sessi
 ├── plans/          # <task-id>-plan.md; a Tier 2 milestone's: <task-id>-m<N>-plan.md
 └── issues/         # #N records — problems found while developing the application and not fixed now (writing-the-issue); README.md pins the status vocabulary, or points at the project's own tracker/corpus
 ```
+
+**No file under `.ratchet/` is ever deleted,** by any skill or at any phase. Closing a task takes its row off the roster; every file it wrote stays where it is.
 
 Task id: `YYYY-MM-DD-<slug>` (date the task started). Add `.ratchet/` to version control — state that isn't pushed dies with the laptop. (If the user objects, gitignore it and say the durability guarantee is now local-only.)
 
@@ -60,20 +62,20 @@ updated: 2026-06-09 15:42
 ### Durable records
 
 A problem you are not fixing now — work deferred, a review finding declined, a known
-limitation accepted — does not belong in the roster or a state file, both of which are
-ephemeral. It gets a durable record in `.ratchet/issues/` — or in the project's own tracker or
+limitation accepted — does not belong in the roster or a state file, both of which get
+overwritten. It gets a durable record in `.ratchet/issues/` — or in the project's own tracker or
 corpus when `.ratchet/issues/README.md` points there: **`writing-the-issue`** owns the choice and the format.
 
 ## state/<task-id>.md — the per-task snapshot (overwrite at every phase boundary and executed step)
 
-One file per active task, written ONLY by that task's owner:
+One file per task, written ONLY by that task's owner:
 
 ```markdown
 # Task state: 2026-06-09-oauth-login
 updated: 2026-06-09 15:42
 owner: alice
 tier: 2
-phase: executing          # sizing|briefing|planning|executing|verifying|landing|retro
+phase: executing          # sizing|briefing|planning|executing|verifying|landing|retro|done
 step: 3 of 7
 branch: 2026-06-09-oauth-login
 owned paths: src/auth/**, tests/auth/**
@@ -93,7 +95,7 @@ review:  .ratchet/review/2026-06-09-oauth-login-*.md
 
 On a Tier 3 task, `tier:` stays 3 whatever the current milestone's tier, `parent:` points at the parent brief, and `brief:` and `plan:` at the current milestone's files.
 
-"Next action" is the most important line in the system: ONE imperative sentence a stranger could execute. "Continue working" is a violation; "Run step 4 of the plan; note the refresh endpoint returns 204 not 200 (worklog 15:30)" is the standard. A task with no work left does not sit idle-in-place — it LANDS: its row leaves the roster and its state file is archived/removed (see `landing-the-change`). An empty roster means nothing is active.
+"Next action" is the most important line in the system: ONE imperative sentence a stranger could execute. "Continue working" is a violation; "Run step 4 of the plan; note the refresh endpoint returns 204 not 200 (worklog 15:30)" is the standard. A task with no work left does not sit idle-in-place — it LANDS: its row leaves the roster and its state file stays, marked `phase: done` (see `landing-the-change`). An empty roster means nothing is active.
 
 ## Ownership — stay in your lane
 
@@ -127,8 +129,7 @@ somewhere else (a repo-root `issues/`, a tracker). On the first `writing-the-iss
 
 Each active task appends to its OWN `.ratchet/worklog/<task-id>.md` (born when the task is sized, or on
 first write). The dated, task-id'd header on every entry keeps it self-identifying. A landed task's
-worklog file stays in place as its permanent record — unlike the ephemeral state snapshot, the journal
-is never deleted; the roster simply stops listing the task as active.
+worklog file is its permanent record; the roster simply stops listing the task as active.
 
 ```markdown
 ## [2026-06-09 15:30] 2026-06-09-oauth-login — surprise
@@ -152,7 +153,7 @@ Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocke
 | Reality contradicted an assumption | worklog `surprise` (then `replanning-on-surprise`) |
 | Waiting on the user | task state file `blocked` + worklog `blocked` |
 | Finding triaged | its `→ disposition:` line in the review record that holds it, `review/<task-id>-<lens>-r<N>.md` (mechanics: `reviewing-the-diff`) |
-| Gate passed, change landed | worklog `done`; row leaves roster; state file archived (the worklog file stays as the record). A milestone: `landing-the-change` Step 3 |
+| Gate passed, change landed | worklog `done`; row leaves roster; task state file: phase `done`, and it stays. A milestone: `landing-the-change` Step 3 |
 
 Tier 0 writes exactly one line to its `worklog/<task-id>.md` at the end (`done`, with its evidence) and touches nothing else. A Tier 0 milestone also gets its sizing entry, its state file updates and `landing-the-change` Step 3. If no `.ratchet/` exists yet, Tier 0 does not create it — the evidence line goes in the commit message and the report to the user; the directory (and the task's `worklog/` file) is born at the first Tier 1+ task.
 

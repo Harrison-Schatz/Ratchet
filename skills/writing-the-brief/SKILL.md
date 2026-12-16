@@ -62,7 +62,7 @@ For **Tier 3**, add a `## Milestones` section: the parts that each ship alone, o
 
 **A Tier 2 milestone gets a brief of its own:** the format above, at whatever length the work needs, in `.ratchet/briefs/<task-id>-m<N>-brief.md`. Never add it to the parent's file or to any other brief's.
 
-- Under the title: `Parent: .ratchet/briefs/<task-id>-brief.md`.
+- Under the title: `parent: .ratchet/briefs/<task-id>-brief.md`.
 - Under Acceptance checks, quote each parent check this milestone serves word for word with its number, then write the milestone's own checks. Covering less than a quoted check asks is a question for the user, never a silent choice. A part that another milestone's line in the parent's list covers is not less: name that milestone under Out of scope.
 - The parent's out-of-scope list and risk notes bind the milestone too.
 
