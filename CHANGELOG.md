@@ -2,18 +2,18 @@
 
 Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated ISO 8601.
 
-## 0.7.0 — 2026-12-15
+## 0.7.0 — 2026-12-16
 
 ### Added
-- Every milestone of a Tier 3 task is now sized in writing before work starts on it, and runs at the tier it gets; a task already in flight starts with its next milestone. (#N)
-- A milestone too big for Tier 2 is now split into siblings in the parent brief's list, so a Tier 3 task never nests inside another. (#N)
-- A user can now give a standing approval for briefs, which skips the wait but not the writing. (#N)
-- A resumed session now closes out a milestone whose pull request merged while it was away before starting the next one. (#N)
+- Every milestone of a Tier 3 task is now sized in writing before work starts on it, and runs at the tier it gets; a task already in flight starts with its next milestone. (#16)
+- A milestone too big for Tier 2 is now split into siblings in the parent brief's list, so a Tier 3 task never nests inside another. (#16)
+- A user can now give a standing approval for briefs, which skips the wait but not the writing. (#16)
+- A resumed session now closes out a milestone whose pull request merged while it was away before starting the next one. (#16)
 
 ### Changed
-- A Tier 2 milestone now gets a full brief and plan in files of its own (`<task-id>-m<N>-brief.md`, `<task-id>-m<N>-plan.md`) in place of the "brief-lite", with the parent checks it serves quoted word for word. (#N)
-- A Tier 3 task now closes only when every acceptance check in its parent brief is demonstrated, not just every milestone's gate. (#N)
-- The fresh-eyes reviewer of a milestone now also gets the parent checks it cites, and reports any the milestone's brief narrowed. (#N)
+- A Tier 2 milestone now gets a full brief and plan in files of its own (`<task-id>-m<N>-brief.md`, `<task-id>-m<N>-plan.md`) in place of the "brief-lite", with the parent checks it serves quoted word for word. (#16)
+- A Tier 3 task now closes only when every acceptance check in its parent brief is demonstrated, not just every milestone's gate. (#16)
+- The fresh-eyes reviewer of a milestone now also gets the parent checks it cites, and reports any the milestone's brief narrowed. (#16)
 
 ## 0.6.0 — 2026-12-14
 
