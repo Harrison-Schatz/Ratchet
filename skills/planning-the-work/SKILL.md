@@ -1,6 +1,6 @@
 ---
 name: planning-the-work
-description: Use when a Tier 2/3 brief has been approved and before any implementation code is written. Also use when handed an external spec or requirements doc for multi-step work. Produces the step sequence that executing-with-checkpoints will run — do not start building a Tier 2+ task from the brief alone.
+description: Use when a Tier 2 brief has been approved and before any implementation code is written. Also use when handed an external spec or requirements doc for multi-step work. Produces the step sequence that executing-with-checkpoints will run — do not start building a Tier 2+ task from the brief alone.
 ---
 
 # Planning the Work
@@ -40,6 +40,8 @@ Brief: .ratchet/briefs/<task-id>-brief.md
  invalidated/added. Maintained by replanning-on-surprise.>
 ```
 
+**A milestone's plan is its own file:** `.ratchet/plans/<task-id>-m<N>-plan.md`, with a `Brief:` line naming the milestone's brief. Never add it to another plan's file.
+
 **Granularity rule:** a step is the smallest unit that ends in a *provable, committable state* — typically 15–90 minutes of work, not 2 minutes. Wrong granularity signs: a step whose proof is "code compiles" (too small), a step touching three subsystems (too big).
 
 **No placeholders.** "TBD", "handle errors appropriately", "similar to step 2" are plan failures. Every step names exact files and an executable proof. If you can't write the proof, you don't understand the step — return to the brief.
@@ -60,7 +62,7 @@ Update the task's state file and roster row: phase `executing`, step `0 of N`, p
 ## Stop conditions
 
 - A step requires an architectural decision the brief didn't settle → back to `writing-the-brief` (amend, reconfirm that section only).
-- The plan exceeds ~10 steps → the task is Tier 3 in disguise; re-run `sizing-the-task` and decompose into milestones.
+- The plan exceeds ~10 steps → the work is Tier 3 in disguise; re-run `sizing-the-task`.
 
 ## Rationalization check
 

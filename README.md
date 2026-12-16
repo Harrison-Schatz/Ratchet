@@ -63,8 +63,8 @@ Each maps to a concrete, checkable mechanism — never a value statement. The fu
 | | Tier 0 — Patch | Tier 1 — Task | Tier 2 — Feature | Tier 3 — Project |
 | --- | --- | --- | --- | --- |
 | **Looks like** | typo, rename, config tweak | one subsystem, ≤~5 files, unambiguous | new components, ambiguity, new deps, or any risk surface* | multi-session, needs decomposition |
-| **Process** | just do it | Definition of Done → test-first → gate | brief → plan → checkpointed execution → review → gate → land (docs + retro in parallel) | Tier 2 per milestone |
-| **Human gates** | none | none | brief approval; merge | brief + decomposition; per-milestone |
+| **Process** | just do it | Definition of Done → test-first → gate | brief → plan → checkpointed execution → review → gate → land (docs + retro in parallel) | parent brief with a milestone list → each milestone sized, then run at its own tier |
+| **Human gates** | none | none | brief approval; merge | parent brief and milestone list; each Tier 2 milestone's brief; merges |
 
 \* **Risk surfaces** (any one forces minimum Tier 2): auth/authz, payments, data migration or deletion, secrets, concurrency primitives, public API contracts.
 
@@ -80,8 +80,8 @@ Everything a fresh session needs lives in `.ratchet/` at the repo root:
 ├── review/       # <task-id>-<lens>-r<N>.md — one file per reviewer run: findings verbatim, with every disposition
 ├── LESSONS.md    # project rules earned from retrospectives, loaded at every session start
 ├── CONFIG.md     # project settings the user approved — which review standards the project follows
-├── briefs/       # confirmed intent: goals, observable acceptance checks, out-of-scope lists
-├── plans/        # step sequences with proofs and a change log
+├── briefs/       # confirmed intent: goals, observable acceptance checks, out-of-scope lists — one file per task, and one per Tier 2 milestone
+├── plans/        # step sequences with proofs and a change log — one file per Tier 2 task or milestone
 └── issues/       # problems found developing the application and not fixed now; README.md points at the project's own tracker when one exists
 ```
 

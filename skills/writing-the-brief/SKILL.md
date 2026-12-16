@@ -1,6 +1,6 @@
 ---
 name: writing-the-brief
-description: Use when a task has been sized Tier 2 or 3, when the user asks to "build", "add", "create", or "redesign" something with real ambiguity, or when you catch yourself guessing what the user actually wants. The brief is the contract that prevents building the wrong thing — do not start planning or coding a Tier 2+ task without one.
+description: Use when work has been sized Tier 2 or 3, when the user asks to "build", "add", "create", or "redesign" something with real ambiguity, or when you catch yourself guessing what the user actually wants. The brief is the contract that prevents building the wrong thing — do not start planning or coding a Tier 2+ task without one.
 ---
 
 # Writing the Brief
@@ -18,7 +18,7 @@ Spend a few minutes in the codebase first: relevant modules, existing patterns, 
 - One question per message; prefer concrete options over open-ended ("A: store tokens in session, B: in DB — B survives restarts, costs a table. I'd pick B").
 - Ask only about: purpose, hard constraints, success criteria, and any risk-surface decisions (auth, data, money). Skip what the codebase or conventions already answer.
 - **Never ask the user to answer a UI/UX question in words.** Layout, interaction flow, "does this feel right," visual hierarchy — these cannot be answered accurately in text by either party. If a question on your list is really a UI/UX question, don't ask it; route it to `prototyping-to-decide` and replace the question with a one-line note: "UX question — will resolve via prototype, not Q&A." The user reacts to something rendered, never to a description of it.
-- 2–5 questions is normal. Zero is fine if the request was detailed. Fifteen means the task is really Tier 3 — say so and decompose.
+- 2–5 questions is normal. Zero is fine if the request was detailed. Fifteen means it is really Tier 3 — say so and re-run `sizing-the-task`.
 
 ## Step 3 — Propose approaches when there's a real choice
 
@@ -58,17 +58,26 @@ Save to `.ratchet/briefs/<task-id>-brief.md`:
 <anything deferred, with what unblocks it>
 ```
 
-For **Tier 3**, add a `## Milestones` section decomposing into independently-shippable Tier 2 features, each one line: goal + rough acceptance check. Each milestone later gets its own brief-lite (goal + checks can be extracted from this section).
+For **Tier 3**, add a `## Milestones` section: the parts that each ship alone, one line each — `M<N>`, goal, rough acceptance check. The parent brief holds that list and what every milestone shares, never the detail of one milestone.
+
+**A Tier 2 milestone gets a brief of its own:** the format above, at whatever length the work needs, in `.ratchet/briefs/<task-id>-m<N>-brief.md`. Never add it to the parent's file or to any other brief's.
+
+- Under the title: `Parent: .ratchet/briefs/<task-id>-brief.md`.
+- Under Acceptance checks, quote each parent check this milestone serves word for word with its number, then write the milestone's own checks. Covering less than a quoted check asks is a question for the user, never a silent choice. A part that another milestone's line in the parent's list covers is not less: name that milestone under Out of scope.
+- The parent's out-of-scope list and risk notes bind the milestone too.
 
 ## Step 5 — Confirm
 
 Show the user the brief (inline summary plus file path). Ask for approval or edits. **This is a blocking gate for Tier 2/3** — the one place Ratchet always waits, because intent is the one thing you cannot verify from the repo.
 
-If the user is unavailable (autonomous run): record your interpretation and assumptions in the brief under `## Assumed without confirmation`, proceed, and treat any later evidence contradicting an assumption as a mandatory `replanning-on-surprise` stop.
+A **standing approval** ("I approve all briefs from here on") skips the wait, never the writing: record it under the brief's title (`status: APPROVED <date> by standing approval, given <where>`), show the brief, and continue. It covers a changed milestone list, never doing less than a parent check asks.
+
+If the user is unavailable (autonomous run): record your interpretation and assumptions in the brief under `## Assumed without confirmation`, proceed, and treat any later evidence contradicting an assumption as a mandatory `replanning-on-surprise` stop. Doing less than a parent check asks is never assumed: mark the task `blocked` with the question.
 
 ## Step 6 — Hand off
 
-On approval: update `.ratchet/STATE.md` (phase: `planning`), then invoke `planning-the-work`. The ONLY skill that follows an approved brief is `planning-the-work`.
+- **Tier 2 brief approved:** update `.ratchet/STATE.md` (phase: `planning`), then invoke `planning-the-work`, the ONLY skill that follows it.
+- **Tier 3 brief approved:** record the approval under its title, set phase `sizing`, then invoke `sizing-the-task` for the next milestone in its list. A Tier 3 task has no plan file of its own; the milestone list is its plan.
 
 ## Stop conditions
 
