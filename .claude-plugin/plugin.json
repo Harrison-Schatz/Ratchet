@@ -1,6 +1,6 @@
 {
   "name": "ratchet",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Ratchet: an evidence-gated operating methodology for agent-driven software work, as 26 Claude Code skills.",
   "author": {
     "name": "Harrison Schatz",

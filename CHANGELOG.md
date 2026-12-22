@@ -2,6 +2,16 @@
 
 Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated ISO 8601.
 
+## 0.8.0 — 2026-12-22
+
+### Added
+- After an agent creates a pull request, a second agent that does not know the product now reads its title, its description and its changelog entry, and reports each line that it cannot explain or explains wrongly (`zero-context-review`).
+- An unclear line in the title, the changelog entry, the opening section or a note to users now has to be fixed before the merge; after three readings, the lines that are still unclear are shown to the user and the merge can go on.
+- A project can now turn this reading off in `.ratchet/CONFIG.md`; it is on by default, for changes of every size.
+
+### Changed
+- The rules for writing a changelog now ask for present tense with "now" and for what the product did before; until this release they asked for past tense, which did not show whether a line told the old behavior or the new one.
+
 ## 0.7.1 — 2026-12-16
 
 ### Changed
