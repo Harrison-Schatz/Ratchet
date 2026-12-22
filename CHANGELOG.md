@@ -11,7 +11,7 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 
 ### Changed
 - The rules for writing a changelog now ask for present tense with "now"; before, they asked for past tense, which did not show whether a line told the old behavior or the new one. (#18)
-- A changelog line about changed or fixed behavior now also has to say what the product did before, if the change makes no sense without it; before, no rule asked for that. (#18)
+- A changelog line about changed or fixed behavior now also has to say what the product did before, if the change makes no sense without it. (#18)
 
 ## 0.7.1 — 2026-12-16
 

@@ -48,9 +48,9 @@ The PR body is mostly written already — lift it from the brief and the gate's 
 
 **Then test the PR's text on a reader who does not know the product** — at every tier, right after the PR is created and before any merge, unless `.ratchet/CONFIG.md` says `PR text reading: off`. Dispatch one subagent with `zero-context-review`.
 
-- **Send** the title, the body and the changelog entry, word for word; one line on who uses the product; `BASE..HEAD`; and a record file, `.ratchet/review/<task-id>-zero-context-review-pr<#>-r<N>.md` (no `.ratchet/` → none). Nothing else: the brief, or your reasons, would explain the text for the reader.
+- **Send** the title, the body and the changelog entry, word for word; one line on who uses the product; `BASE..HEAD`; and a record file with its header (`reviewing-the-diff` Step 1), `.ratchet/review/<task-id>-zero-context-review-pr<#>-r<N>.md`, where `r<N>` counts this PR's readings (no `.ratchet/` → none). Nothing else: the brief, or your reasons, would explain the text for the reader.
 - **Fix every failed line,** and check the new line against the diff: a clearer line can be a false one. Title and body: `gh pr edit`, disposition `FIXED — PR text`. Changelog: a commit.
-- **Read once more,** with a new subagent, if a failed line was in the title, the changelog entry, the body's opening section or a note to users. Fix what fails this time too, show the user those lines and what the reader understood, and go on. There is no third reading: a line that changes later is only checked against the diff.
+- **Have the whole text read once more,** by a new subagent, if a failed line was in the title, the changelog entry, the body's opening section or a note to users. Fix what fails this time too, show the user those lines and what the reader understood, and go on. There is no third reading. A line that changes after the last reading is only checked against the diff.
 - **No subagent, or no usable result** → tell the user that the text was not tested, and go on. Never read it yourself: you know what every line means.
 
 **Merge-locally path:** merge (or squash-merge per convention) into the base branch, re-run the suite on the merged result, push if a remote exists, delete the task branch.

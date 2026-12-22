@@ -80,7 +80,7 @@ Everything a fresh session needs lives in `.ratchet/` at the repo root:
 ├── worklog/      # <task-id>.md — per-task append-only journal: sizings, decisions, surprises, evidence
 ├── review/       # <task-id>-<lens>-r<N>.md — one file per reviewer run: findings verbatim, with every disposition
 ├── LESSONS.md    # project rules earned from retrospectives, loaded at every session start
-├── CONFIG.md     # project settings the user approved — which review standards the project follows
+├── CONFIG.md     # project settings the user approved — which review standards the project follows, and `PR text reading: off` if it wants none
 ├── briefs/       # confirmed intent: goals, observable acceptance checks, out-of-scope lists — one file per task, and one per Tier 2 milestone
 ├── plans/        # step sequences with proofs and a change log — one file per Tier 2 task or milestone
 └── issues/       # problems found developing the application and not fixed now; README.md points at the project's own tracker when one exists
@@ -117,7 +117,7 @@ Load **`using-ratchet`** first — it routes every request and makes the rest pr
 | [`ponytail-review`](skills/ponytail-review/SKILL.md) | over-engineering — scope creep at the code level; the delete-list lens |
 | [`no-comments-review`](skills/no-comments-review/SKILL.md) | constraints held by prose — comments as unenforced rules, suppressions nobody can expire; the “what does it claim” lens |
 | [`vsa-review`](skills/vsa-review/SKILL.md) | structural drift — code outside its slice, imports across slice boundaries, slices that change as one; the “where does it live” lens |
-| [`zero-context-review`](skills/zero-context-review/SKILL.md) | insider text — a pull request or changelog that only its author can understand; runs after the PR is created; the “can an outsider tell what this says” lens |
+| [`zero-context-review`](skills/zero-context-review/SKILL.md) | insider text — a pull request or changelog that only its author can understand; the “can an outsider tell what this says” lens |
 | [`prototyping-to-decide`](skills/prototyping-to-decide/SKILL.md) | guesses baked into briefs and plans |
 | [`syncing-the-docs`](skills/syncing-the-docs/SKILL.md) | documentation drift |
 | [`writing-the-changelog`](skills/writing-the-changelog/SKILL.md) | release notes that read like a commit dump |

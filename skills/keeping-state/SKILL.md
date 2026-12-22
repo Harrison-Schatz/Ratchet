@@ -155,7 +155,7 @@ Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocke
 | Finding triaged | its `→ disposition:` line in the review record that holds it, `review/<task-id>-<lens>-r<N>.md` (mechanics: `reviewing-the-diff`) |
 | Gate passed, change landed | worklog `done`; row leaves roster; task state file: phase `done`, and it stays. A milestone: `landing-the-change` Step 3 |
 
-Tier 0 writes exactly one line to its `worklog/<task-id>.md` at the end (`done`, with its evidence) and touches nothing else. A Tier 0 milestone also gets its sizing entry, its state file updates and `landing-the-change` Step 3. A Tier 0 change that lands through a PR also gets the record of its text reading (`landing-the-change` Step 2). If no `.ratchet/` exists yet, Tier 0 does not create it — the evidence line goes in the commit message and the report to the user; the directory (and the task's `worklog/` file) is born at the first Tier 1+ task.
+Tier 0 writes exactly one line to its `worklog/<task-id>.md` at the end (`done`, with its evidence) and touches nothing else. A Tier 0 milestone also gets its sizing entry, its state file updates and `landing-the-change` Step 3. A Tier 0 change that lands through a PR also gets the record of its text reading, if one runs (`landing-the-change` Step 2). If no `.ratchet/` exists yet, Tier 0 does not create it — the evidence line goes in the commit message and the report to the user; the directory (and the task's `worklog/` file) is born at the first Tier 1+ task.
 
 ## Rationalization check
 
