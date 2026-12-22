@@ -10,7 +10,8 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 - A project can now turn this reading off in `.ratchet/CONFIG.md`; it is on by default, for changes of every size. (#18)
 
 ### Changed
-- The rules for writing a changelog now ask for present tense with "now" and for what the product did before; until this release they asked for past tense, which did not show whether a line told the old behavior or the new one. (#18)
+- The rules for writing a changelog now ask for present tense with "now"; until this release they asked for past tense, which did not show whether a line told the old behavior or the new one. (#18)
+- A changelog line about changed or fixed behavior now also has to say what the product did before, if the change makes no sense without it; until this release no rule asked for that. (#18)
 
 ## 0.7.1 — 2026-12-16
 
