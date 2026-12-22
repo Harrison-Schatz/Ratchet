@@ -40,7 +40,7 @@ Internal only — no user-facing change.
 
 **Core rules**
 
-- Write for **humans, describing user impact** — not a git commit dump. The reader does not know the project's own words; the faults that lose such a reader are listed in `zero-context-review`, which reads this entry once the PR exists.
+- Write for **humans, describing user impact** — not a git commit dump. The reader does not know the project's own words; the faults that lose such a reader are listed in `zero-context-review`.
 - **Group by type: Added, Changed, Removed, Fixed**, in that order, omitting empty groups. Those four are the floor: a project already using Keep a Changelog's `Deprecated` and `Security` keeps them in its order (Added, Changed, Deprecated, Removed, Fixed, Security). Without those groups a deprecation notice is **Changed** and a security fix is **Fixed**. Headings or inline labels — match what's there.
 - **Newest first**, each with its version and an **ISO 8601 date** — the release's date, not the day you wrote the bullet.
 - **Every release gets an entry**, at every tier. No silent releases.
@@ -51,8 +51,8 @@ Internal only — no user-facing change.
 - **Impact first, mechanism in parentheses** — as in the Changed bullet above. Never the mechanism alone, never the reverse order.
 - **One sentence per bullet**, with at most one parenthetical **besides the reference**. A bullet that runs long carries two facts and wants to be two bullets.
 - **Fewer words, more clarity.** Every line earns its place — if the same intent fits in fewer words, use fewer.
-- **Present tense, with "now"**, describing what the product does from this release on rather than the author's action: "the export now finishes", never "fixed the export". Past tense ("the export finished") leaves the reader guessing whether the line tells the old behavior or the new one. A removal says what is gone: "`--legacy-csv` no longer exists".
-- **Say what it did before** wherever the change means nothing without it, which is most Changed and Fixed bullets: "a fine now stops at $10; before, it had no limit". Past tense belongs to that part only.
+- **Present tense, with "now"**, describing what the product does from this release on rather than the author's action: "the export now finishes", never "fixed the export". Past tense ("the export finished") leaves the reader guessing whether the line tells the old behavior or the new one.
+- **Say what it did before** wherever the change means nothing without it, which is most Changed and Fixed bullets — as in the Changed bullet above. Past tense belongs to that part only.
 
 **Banned**
 

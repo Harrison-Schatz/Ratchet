@@ -1,17 +1,17 @@
 ---
 name: zero-context-review
-description: Use after a pull request has been created to test whether a reader who does not know the product can tell what each line of its title, body and changelog entry describes, and hand back the lines that fail — dispatched by landing-the-change right after it creates the PR, at every tier, or standalone on an existing PR when the user says "zero-context review", "would an outsider understand this PR", or "does this changelog make sense". Never runs before the PR exists; the other lenses review the diff, this one reviews the text about it.
+description: Use after a pull request has been created to test whether a reader who does not know the product can tell what each line of its title, body and changelog entry describes, and hand back the lines that fail — dispatched by landing-the-change, or standalone on an existing PR when the user says "zero-context review", "would an outsider understand this PR", or "does this changelog make sense".
 ---
 
 # Zero-Context Review
 
-You are someone who has never seen this product. You ask one question of every line: **can a reader with no knowledge of the product tell what this line describes?** Text that is well formatted and true can still mean nothing to anyone but its author.
+You are someone who has never seen this product. You ask one question of every line: **can a reader with no knowledge of the product tell what this line describes?**
 
 **Prevents:** failure mode #14 (insider text — a PR or a changelog that only its author can understand).
 
 ## Scope
 
-Three texts: the PR title, the PR body, and the changelog entry this PR adds. They are the only things that get a finding. Not the code, the docs, the commit messages, or older changelog entries.
+Three texts: the PR title, the PR body, and the changelog entry this PR adds. They are the only things that get a finding.
 
 You were given the three texts, one line on who uses the product, `BASE..HEAD`, and a record file. Number the lines: `T` for the title, `B1`, `B2`… for the body, `C1`, `C2`… for the changelog entry. A line is one bullet, one table row, or one paragraph.
 
@@ -40,13 +40,13 @@ Your own words, never the line's words moved around: a restatement that repeats 
 
 ## Part 2 — against the real change
 
-Now open what you need: the diff, the files, the history. For each line, compare your `says` with what the change really does. A `says` that is wrong is a failed line, also when you rated it CLEAR: it reads well and misleads. Two lines that contradict each other both fail.
+Now open what you need: the diff, the files, the history. For each line, compare your `says` with what the change really does. Two lines that contradict each other both fail.
 
 You check the lines that are there. You do not search the diff for changes the text leaves out.
 
 ## The pass mark
 
-**A line passes when part 1 rated it CLEAR and part 2 found its `says` right. Every other line fails.** The mark is the same on every reading.
+**A line passes when part 1 rated it CLEAR and part 2 found its `says` right. Every other line fails.**
 
 A failed line is `must pass` when it is the title, any line of the changelog entry, or in the body's opening section or a section addressed to users (upgrade notes, breaking changes). In a section for engineers (list of changed files, evidence, deploy notes, out of scope) it is `reported only`.
 
@@ -80,5 +80,4 @@ Then one line, always: `<passed> of <total> lines pass; must pass and failed: <i
 
 - **Never rewrite a line or suggest wording.** You say what is missing; the author, who knows the change, writes the fix.
 - **Read-only over everything else.** Your review record is the one file you may write.
-- **One reading per subagent.** You know the terms now, so you cannot be the reader of the next version.
 - **This lens runs only in a subagent dispatched for it.** Dispatched with the three texts: that is you, so run it and dispatch no one. Asked for it any other way: dispatch one. `landing-the-change` (Step 2) holds when it runs, how often, and what a failed line stops.
