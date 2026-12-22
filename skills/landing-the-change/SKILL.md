@@ -53,8 +53,8 @@ The PR body is mostly written already — lift it from the brief and the gate's 
 - **Three readings at most for one PR.** `must pass` lines that still fail after the third: leave them as they are, show the user each line and what the reader understood, and move on. They no longer hold the merge.
 - **Every failed line gets its `→ disposition:` line** (`reviewing-the-diff` Step 2). A title or body fix has no commit: `FIXED — PR text`. A line left after the third reading: `DEFERRED`, with a worklog line that names it.
 - **A `must pass` line reworded after its last reading** (the base moved, the body was rewritten) gets one more reading, inside the three. Adding a reference number is not a rewording.
-- **No subagent available, or two in a row returned no usable record** → write in the worklog and tell the user that the text was not tested, and move on. A reading with no usable record does not count. Never read the text yourself: you know what every line means.
-- **The user asked for this lens by name** → one reading, whatever the standard's status. The findings go to the user; you edit nothing.
+- **No subagent available, or two in a row returned no usable record** → write in the worklog and tell the user that the text was not tested, and move on. A reading with no usable record does not count; the next one keeps its number and takes the suffix `-retry`. Never read the text yourself: you know what every line means.
+- **The user asked for this lens by name on a PR you are not landing, or with the standard off** → one reading. The findings go to the user; you edit nothing.
 
 **Merge-locally path:** merge (or squash-merge per convention) into the base branch, re-run the suite on the merged result, push if a remote exists, delete the task branch.
 
