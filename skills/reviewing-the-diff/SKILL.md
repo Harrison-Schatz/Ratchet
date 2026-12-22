@@ -5,7 +5,7 @@ description: Use when Tier 2/3 implementation is complete (before the final veri
 
 # Reviewing the Diff
 
-Review is a fresh set of eyes on the diff before it becomes permanent. Each review lens checks the diff against one **standard**: the standard defines the lens, and the lens guides the review. Ratchet runs the lens of **every standard the project follows over the same diff, concurrently** (one lens reads the PR's text instead: below the table), then triages them into one list. Lenses, not ceremonial passes: each asks a question the others structurally cannot. Risk, not ritual, decides depth.
+Review is a fresh set of eyes on the diff before it becomes permanent. Each review lens checks the diff against one **standard**: the standard defines the lens, and the lens guides the review. Ratchet runs the lens of **every standard the project follows over the same diff, concurrently**, then triages them into one list. Lenses, not ceremonial passes: each asks a question the others structurally cannot. Risk, not ritual, decides depth.
 
 | Standard | Lens — its question | Default |
 |---|---|---|
@@ -13,9 +13,6 @@ Review is a fresh set of eyes on the diff before it becomes permanent. Each revi
 | **Least code** — nothing exists that a lower rung already covers | `ponytail-review` — should any of it exist at all? | on |
 | **Enforced claims** — a constraint lives in a test, type or check, not in a comment | `no-comments-review` — what does it claim about itself that nothing checks? | off |
 | **Vertical slices** — code lives with the code it changes with | `vsa-review` — does it live with the code it changes with? | off |
-| **Plain to outsiders** — a reader who does not know the product can tell what each line of the PR title, PR body and changelog entry describes | `zero-context-review` — can an outsider tell what this line describes? | on |
-
-**`zero-context-review` never runs here.** It reads the PR's text, so `landing-the-change` (Step 2) dispatches it once the PR exists and handles its findings. Below, "every lens" means the other four; only the question which standards apply (Step 1) covers all five.
 
 A project records the optional standards it follows in `.ratchet/CONFIG.md` > Standards; this table alone sets which standards are required and what each defaults to.
 

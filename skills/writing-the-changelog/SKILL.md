@@ -40,7 +40,7 @@ Internal only — no user-facing change.
 
 **Core rules**
 
-- Write for **humans, describing user impact** — not a git commit dump. The reader does not know the project's own words; the faults that lose such a reader are listed in `zero-context-review`.
+- Write for **humans, describing user impact** — not a git commit dump. The reader does not know the project's own words.
 - **Group by type: Added, Changed, Removed, Fixed**, in that order, omitting empty groups. Those four are the floor: a project already using Keep a Changelog's `Deprecated` and `Security` keeps them in its order (Added, Changed, Deprecated, Removed, Fixed, Security). Without those groups a deprecation notice is **Changed** and a security fix is **Fixed**. Headings or inline labels — match what's there.
 - **Newest first**, each with its version and an **ISO 8601 date** — the release's date, not the day you wrote the bullet.
 - **Every release gets an entry**, at every tier. No silent releases.

@@ -5,13 +5,13 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 ## 0.8.0 — 2026-12-22
 
 ### Added
-- After an agent creates a pull request, a second agent that does not know the product now reads its title, its description and its changelog entry, and reports each line that it cannot explain or explains wrongly (`zero-context-review`). (#18)
-- An unclear line in the title, the changelog entry, the opening section or a note to users now has to be fixed before the merge, and a new agent then reads the text a second time; lines that fail again are fixed once more and shown to the user, and the merge can go on without a third reading. (#18)
-- A project can now turn this reading off in `.ratchet/CONFIG.md`; it is on by default, for changes of every size. (#18)
+- After an agent creates a pull request, a second agent that does not know the product now reads its title, its description and its changelog entry, and reports each line that it misunderstands or has to guess at (`zero-context-review`). (#18)
+- The first agent now fixes those lines before the merge, and a new agent reads the text once more if one of them was in the title, the changelog entry, the opening section or a note to users. (#18)
+- A project can turn this reading off with the line `PR text reading: off` in `.ratchet/CONFIG.md`; it is on by default, for changes of every size. (#18)
 
 ### Changed
-- The rules for writing a changelog now ask for present tense with "now"; until this release they asked for past tense, which did not show whether a line told the old behavior or the new one. (#18)
-- A changelog line about changed or fixed behavior now also has to say what the product did before, if the change makes no sense without it; until this release no rule asked for that. (#18)
+- The rules for writing a changelog now ask for present tense with "now"; before, they asked for past tense, which did not show whether a line told the old behavior or the new one. (#18)
+- A changelog line about changed or fixed behavior now also has to say what the product did before, if the change makes no sense without it; before, no rule asked for that. (#18)
 
 ## 0.7.1 — 2026-12-16
 
