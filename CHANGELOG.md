@@ -6,7 +6,7 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 
 ### Added
 - After an agent creates a pull request, a second agent that does not know the product now reads its title, its description and its changelog entry, and reports each line that it cannot explain or explains wrongly (`zero-context-review`). (#18)
-- An unclear line in the title, the changelog entry, the opening section or a note to users now has to be fixed before the merge; after three readings, the lines that are still unclear are shown to the user and the merge can go on. (#18)
+- An unclear line in the title, the changelog entry, the opening section or a note to users now has to be fixed before the merge, and a new agent then reads the text a second time; lines that fail again are fixed once more and shown to the user, and the merge can go on without a third reading. (#18)
 - A project can now turn this reading off in `.ratchet/CONFIG.md`; it is on by default, for changes of every size. (#18)
 
 ### Changed
