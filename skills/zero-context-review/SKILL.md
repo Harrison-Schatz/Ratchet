@@ -45,4 +45,4 @@ End with `<passed> of <total> lines pass; failed: <ids | none>`. Add this part t
 - **Check only the lines that are there.** What the text leaves out is not yours to find.
 - **Never suggest wording.** The author knows the change and writes the fix.
 - **Write only your record file.** It is new: if it already exists, stop and say so.
-- **This runs in a subagent.** Dispatched with the three texts → that is you; dispatch no one. Asked by the user directly → dispatch one, show the user what it found, and edit nothing.
+- **This runs in a subagent.** Dispatched with the three texts → that is you; dispatch no one. Asked by the user directly → dispatch one and show the user what it found. Edit nothing, unless you are landing this PR (`landing-the-change` Step 2).
