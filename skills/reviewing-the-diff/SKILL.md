@@ -13,6 +13,9 @@ Review is a fresh set of eyes on the diff before it becomes permanent. Each revi
 | **Least code** — nothing exists that a lower rung already covers | `ponytail-review` — should any of it exist at all? | on |
 | **Enforced claims** — a constraint lives in a test, type or check, not in a comment | `no-comments-review` — what does it claim about itself that nothing checks? | off |
 | **Vertical slices** — code lives with the code it changes with | `vsa-review` — does it live with the code it changes with? | off |
+| **Plain to outsiders** — a reader who does not know the product can tell what each line of the PR title, PR body and changelog entry describes | `zero-context-review` — can an outsider tell what this line describes? | on |
+
+**`zero-context-review` never runs here.** It reads the text about the change, and that text exists only once the PR does: `landing-the-change` (Step 2) dispatches it, limits its readings and handles its findings. "Every lens" below means the lenses of the other four standards; only the question which standards apply (Step 1) covers all five.
 
 A project records the optional standards it follows in `.ratchet/CONFIG.md` > Standards; this table alone sets which standards are required and what each defaults to.
 

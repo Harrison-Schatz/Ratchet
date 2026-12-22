@@ -63,6 +63,7 @@ The tier set by `sizing-the-task` determines the BUILD path:
 | Tier 2+ implementation complete | `reviewing-the-diff` |
 | Landing a Tier 2/3 change; diff touches public surface docs describe; "update the docs" | `syncing-the-docs` |
 | Landing anything; "release notes"; "what shipped in this version"; a project with no changelog yet | `writing-the-changelog` |
+| A pull request was just created; "would an outsider understand this PR" | `zero-context-review`, dispatched per `landing-the-change` Step 2 |
 | About to say "done", "fixed", "passing", or any synonym | `verifying-done` |
 
 ## The three structural rules

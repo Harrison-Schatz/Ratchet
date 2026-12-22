@@ -46,6 +46,14 @@ gh pr create --title "<imperative summary>" --body "<goal + acceptance checks de
 ```
 The PR body is mostly written already — lift it from the brief and the gate's evidence entry. Tier 2+: link the brief/plan paths in the body.
 
+**Then test the PR's text on a reader who does not know the product** — at every tier, right after the PR is created and before any merge; it can run while CI does. Dispatch one subagent with `zero-context-review` when the project follows the Plain to outsiders standard: `.ratchet/CONFIG.md` has the project's answer, and with no answer there the default in `reviewing-the-diff`'s table holds; do not stop to ask here, the next review asks. Standard off → no reading; write the skip line from `reviewing-the-diff` Step 1 in the worklog. No PR (the two paths below) → no reading, no line.
+
+- **Send** the title, the body and the changelog entry, pasted word for word; one line on who uses the product; `BASE..HEAD`; and a record file, `.ratchet/review/<task-id>-zero-context-review-r<N>.md`, with its header. Here `r<N>` counts readings. NOT the brief, NOT what the change is for, NOT your narrative: each of them explains the text for the reader.
+- **A `must pass` line failed → fix it, and a NEW subagent reads all three texts again.** Do not merge in between. Work from what the reader understood and what was missing, and check each rewritten line against the diff: a clearer line can be a false one. Title and body: `gh pr edit`, no commit. Changelog: one commit, with the PR number if the entry cites it. A `reported only` line never holds the merge or causes a reading; fix it if it is free.
+- **Three readings at most.** `must pass` lines that still fail after the third: leave them as they are, show the user each line and what the reader understood, and move on. They no longer hold the merge.
+- **A `must pass` line that changes after its last reading** for any other reason (the base moved, the body was rewritten) gets one more reading, inside the three.
+- **No subagent available** → write in the worklog and tell the user that the text was not tested, and move on. This lens does not block the task the way the diff lenses do. Never read the text yourself: you know what every line means.
+
 **Merge-locally path:** merge (or squash-merge per convention) into the base branch, re-run the suite on the merged result, push if a remote exists, delete the task branch.
 
 **Hand-off path** (user will handle integration): push the branch, report its name and the evidence summary, leave the branch alone.
