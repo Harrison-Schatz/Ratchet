@@ -59,7 +59,7 @@ After the last part, go through the file one more time with the list. Look for t
 
 ## Step 3: Check each candidate
 
-Begin with the causes that have the most tasks. Do all five steps for each cause that goes in the table.
+Begin with the causes that have the most tasks. Finish every candidate: it goes in the table, or in "Not counted" with the reason why it is not a repeat. "Not finished" is no reason: split a group that has several causes, and check each part. Do all five steps for each cause that goes in the table.
 The commands use `origin/HEAD`, the main branch of a repo. In a repo that does not have it, use its main branch by name, or, if nobody uses that one, the branch with the newest code. Name it in the report.
 
 1. Open the full record of each finding, at its line. Remove the ones with another cause, and the ones that were declined because they are not true.
