@@ -2,7 +2,7 @@
 
 **Evidence-gated progress that survives interruption.**
 
-Ratchet is a software development methodology for coding agents, packaged as 26 composable skills. A ratchet moves freely forward and never slips back: each click is a verified step, and the pawl that holds it is *evidence on disk* — not the agent's memory, not the conversation, not a confident claim.
+Ratchet is a software development methodology for coding agents, packaged as 27 composable skills. A ratchet moves freely forward and never slips back: each click is a verified step, and the pawl that holds it is *evidence on disk* — not the agent's memory, not the conversation, not a confident claim.
 
 It is built on two observations:
 
@@ -38,7 +38,7 @@ Most agent process frameworks have one pipeline and one speed. In practice that 
 | Plans rot the moment reality disagrees | **Plans are hypotheses** with a change log and a defined replan protocol |
 | "Done!" without proof | **Structural gate**: no completion claim without a freshly-run command and its output on record |
 | Legacy code with no tests gets apologies, not workflows | **Brownfield is first-class**: characterization tests and a six-move seam catalog |
-| The same project-specific mistake, every session | **`LESSONS.md`**: retrospectives write `when / rule / because` entries every future session loads |
+| The same project-specific mistake, every session | **`LESSONS.md`**: retrospectives write `when / rule / because` entries every future session loads. When a mistake comes back anyway, `/ratchet:correct` finds it across all your repos and recommends one fix |
 
 ## The failure modes
 
@@ -80,6 +80,7 @@ Everything a fresh session needs lives in `.ratchet/` at the repo root:
 ├── worklog/      # <task-id>.md — per-task append-only journal: sizings, decisions, surprises, evidence
 ├── review/       # <task-id>-<lens>-r<N>.md — one file per reviewer run: findings verbatim, with every disposition
 ├── LESSONS.md    # project rules earned from retrospectives, loaded at every session start
+├── MISTAKES.md   # code mistakes that two or more tasks made, with your decision on each fix
 ├── CONFIG.md     # project settings the user approved — which review standards the project follows, and `PR text reading: off` if it wants none
 ├── briefs/       # confirmed intent: goals, observable acceptance checks, out-of-scope lists — one file per task, and one per Tier 2 milestone
 ├── plans/        # step sequences with proofs and a change log — one file per Tier 2 task or milestone
@@ -123,6 +124,11 @@ Load **`using-ratchet`** first — it routes every request and makes the rest pr
 | [`writing-the-changelog`](skills/writing-the-changelog/SKILL.md) | release notes that read like a commit dump |
 | [`writing-the-issue`](skills/writing-the-issue/SKILL.md) | deferrals and declined findings that get re-discovered and re-argued |
 
+**Only you can start this one**
+| Skill | Defeats |
+| --- | --- |
+| [`correct`](skills/correct/SKILL.md) | the same code mistake in task after task, in one repo or in many, after a lesson did not stop it. Type `/ratchet:correct`; it reads the review records of every repo in the folder that holds this one, reports, and stops |
+
 Most SKILL.md files are 50–90 lines (`keeping-state` and `writing-the-changelog` run longer — one carries the state layout, the other the changelog entry format and its guards): pushy trigger description, numbered steps, explicit outputs and stop conditions, and a short rationalization table where the discipline needs armor. Depth lives in `references/` files loaded only when needed. Those restate each other — when you change a step, re-read the `description` and the table, where there is one, for a surviving contradiction; an agent that meets a new step and an old line resolves toward the old line. Blank `.ratchet/` file templates in `using-ratchet/templates/` mirror each owning skill's format block — change one, re-check the other.
 
 ## Getting started
@@ -145,7 +151,7 @@ Then, either way:
 1. Ensure `using-ratchet` loads at session start — via your harness's session hook, or by listing it first in your project instructions (`CLAUDE.md`/`AGENTS.md`).
 2. Work normally. The first Tier 1+ task creates `.ratchet/` (blank templates for each file: `using-ratchet`, section "When setting up or standardizing Ratchet use these examples"); commit it — state that isn't pushed dies with the laptop. The first Tier 2 review asks which optional review standards the project follows (the standards and their defaults: `reviewing-the-diff`) and records your answer in `.ratchet/CONFIG.md`.
 
-There is deliberately **no dependency on hooks or tooling**: even if nothing is injected, `.ratchet/STATE.md` sitting in the repo root is discoverable by any agent that lists the directory. The methodology degrades gracefully instead of failing silently.
+There is deliberately **no dependency on hooks or tooling**: even if nothing is injected, `.ratchet/STATE.md` sitting in the repo root is discoverable by any agent that lists the directory. The methodology degrades gracefully instead of failing silently. One skill, `correct`, runs a script and needs Python 3.8 or newer.
 
 ## What Ratchet refuses to do
 
@@ -168,7 +174,8 @@ Every divergence from the original has a written reason. Every skill answers "wh
 
 ```
 METHODOLOGY.md      # the one-page manifesto — start here
-skills/             # the 26 skills (SKILL.md + optional references/; using-ratchet/templates/ holds blank .ratchet/ file templates)
+skills/             # the 27 skills (SKILL.md + optional references/; using-ratchet/templates/ holds blank .ratchet/ file templates;
+                    # correct/ holds a script and its tests: python -m unittest discover -s skills/correct)
 stress-tests.md     # the five dry-run traces
 .claude-plugin/     # plugin + marketplace manifests (Claude Code install)
 ```
