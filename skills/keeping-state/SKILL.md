@@ -18,7 +18,7 @@ The conversation is volatile memory; `.ratchet/` is disk. Anything a fresh sessi
 ├── worklog/        # <task-id>.md — one append-only journal per task
 ├── review/         # <task-id>-<lens>-r<N>.md — one file per reviewer run: its findings, verbatim + disposition
 ├── LESSONS.md      # project rules earned from retrospectives (see retrospecting)
-├── MISTAKES.md     # code mistakes that two or more tasks made, with the user's decision on each fix (see correct)
+├── MISTAKES.md     # code mistakes that two or more tasks made, with the user's decision on each fix; one file for all repos in a folder (see correct)
 ├── CONFIG.md       # project settings the user approved; Standards: which review standards the project follows (see reviewing-the-diff)
 ├── briefs/         # <task-id>-brief.md; a Tier 2 milestone's: <task-id>-m<N>-brief.md
 ├── plans/          # <task-id>-plan.md; a Tier 2 milestone's: <task-id>-m<N>-plan.md

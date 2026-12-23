@@ -25,19 +25,21 @@ class TheSeverityIsOnTheLine(unittest.TestCase):
                      "### I-1 Important: app/bird.py:3 — the bird has no name",
                      "### R2-1 — Important — app/bird.py:3 — the bird has no name",
                      "**GL-1 (Important): app/bird.py:3 — the bird has no name**",
-                     "- **Important (I1)**: app/bird.py:3 — the bird has no name",
-                     "**Important 1 — app/bird.py:3 — the bird has no name**",
                      "### Finding 1 — Important — app/bird.py:3 — the bird has no name",
                      "1. - Important — app/bird.py:3 — the bird has no name",
                      "- Important app/bird.py:3 — the bird has no name",
+                     "- Important. app/bird.py:3 — the bird has no name",
                      "| 1 | Important | app/bird.py:3 — the bird has no name",
                      "| F1 | risk (Important) | app/bird.py:3 — the bird has no name"):
             with self.subTest(line):
                 self.assertEqual(read(line), [(1, "Important", "app/bird.py:3 — the bird has no name")])
 
-    def test_a_note_in_brackets_after_the_severity_stays_in_the_title(self):
-        self.assertEqual(read("- Important 1 (the bird has no name): FIXED"),
-                         [(1, "Important", "(the bird has no name): FIXED")])
+    def test_what_comes_after_the_severity_stays_in_the_title(self):
+        for line, title in (("- **Important (I1)**: the bird has no name", "(I1)**: the bird has no name"),
+                            ("**Important 1 — the bird has no name**", "1 — the bird has no name"),
+                            ("- Important 1 (the bird has no name): FIXED", "1 (the bird has no name): FIXED")):
+            with self.subTest(line):
+                self.assertEqual(read(line), [(1, "Important", title)])
 
 
 class TheSeverityIsInTheHeadingAbove(unittest.TestCase):
@@ -107,15 +109,13 @@ class ADetailLineIsNotAFinding(unittest.TestCase):
 
 
 class TheCommand(unittest.TestCase):
-    def run_main(self, files, start=None):
+    def run_main(self, files):
         with tempfile.TemporaryDirectory() as folder:
             for name, text in files.items():
                 path = Path(folder, name)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
-            where = [] if start else [folder]
-            return subprocess.run([sys.executable, findings.__file__, *where], cwd=Path(folder, start or "."),
-                                  capture_output=True)
+            return subprocess.run([sys.executable, findings.__file__], cwd=folder, capture_output=True)
 
     def test_it_prints_critical_and_important_with_the_file_and_the_line(self):
         run = self.run_main({
@@ -129,20 +129,7 @@ class TheCommand(unittest.TestCase):
             "  4 C c.py:3 — no bird ~ ",
             "2 findings, 2 review files, 2 repos"])
 
-    def test_with_no_folder_it_reads_the_repos_next_to_the_one_you_are_in(self):
-        for start in ("aviary", "aviary/app/nests", "."):
-            with self.subTest(start):
-                run = self.run_main({
-                    "aviary/.ratchet/review/2026-01-02-bird-risk.md": "- Important — b.py:2 — no name\n",
-                    "aviary/app/nests/nest.py": "",
-                    "pond/.ratchet/review/2026-01-03-fish-risk.md": "- Important — d.py:4 — no fish\n"}, start)
-                self.assertEqual(run.stdout.decode("utf-8").splitlines()[-1:], ["2 findings, 2 review files, 2 repos"])
-
     def test_a_folder_with_no_review_file_is_an_error(self):
         run = self.run_main({"shed/README.md": "no review record\n"})
         self.assertEqual((run.returncode, run.stdout), (1, b""))
         self.assertIn(b"no review files in", run.stderr)
-
-
-if __name__ == "__main__":
-    unittest.main()

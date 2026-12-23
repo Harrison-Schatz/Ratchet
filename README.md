@@ -38,7 +38,7 @@ Most agent process frameworks have one pipeline and one speed. In practice that 
 | Plans rot the moment reality disagrees | **Plans are hypotheses** with a change log and a defined replan protocol |
 | "Done!" without proof | **Structural gate**: no completion claim without a freshly-run command and its output on record |
 | Legacy code with no tests gets apologies, not workflows | **Brownfield is first-class**: characterization tests and a six-move seam catalog |
-| The same project-specific mistake, every session | **`LESSONS.md`**: retrospectives write `when / rule / because` entries every future session loads. When a mistake comes back anyway, `/ratchet:correct` finds it across all your repos and recommends one fix |
+| The same project-specific mistake, every session | **`LESSONS.md`**: retrospectives write `when / rule / because` entries every future session loads. |
 
 ## The failure modes
 
@@ -80,7 +80,7 @@ Everything a fresh session needs lives in `.ratchet/` at the repo root:
 ├── worklog/      # <task-id>.md — per-task append-only journal: sizings, decisions, surprises, evidence
 ├── review/       # <task-id>-<lens>-r<N>.md — one file per reviewer run: findings verbatim, with every disposition
 ├── LESSONS.md    # project rules earned from retrospectives, loaded at every session start
-├── MISTAKES.md   # code mistakes that two or more tasks made, with your decision on each fix
+├── MISTAKES.md   # code mistakes that two or more tasks made, with your decision on each fix — one file for all the repos in a folder
 ├── CONFIG.md     # project settings the user approved — which review standards the project follows, and `PR text reading: off` if it wants none
 ├── briefs/       # confirmed intent: goals, observable acceptance checks, out-of-scope lists — one file per task, and one per Tier 2 milestone
 ├── plans/        # step sequences with proofs and a change log — one file per Tier 2 task or milestone
@@ -123,11 +123,7 @@ Load **`using-ratchet`** first — it routes every request and makes the rest pr
 | [`syncing-the-docs`](skills/syncing-the-docs/SKILL.md) | documentation drift |
 | [`writing-the-changelog`](skills/writing-the-changelog/SKILL.md) | release notes that read like a commit dump |
 | [`writing-the-issue`](skills/writing-the-issue/SKILL.md) | deferrals and declined findings that get re-discovered and re-argued |
-
-**Only you can start this one**
-| Skill | Defeats |
-| --- | --- |
-| [`correct`](skills/correct/SKILL.md) | the same code mistake in task after task, in one repo or in many, after a lesson did not stop it. Type `/ratchet:correct`; it reads the review records of every repo in the folder that holds this one, reports, and stops |
+| [`correct`](skills/correct/SKILL.md) — **only you can start it**, with `/ratchet:correct` | the same code mistake in two or more tasks, in one repo or in many, that a lesson did not stop |
 
 Most SKILL.md files are 50–90 lines (`keeping-state` and `writing-the-changelog` run longer — one carries the state layout, the other the changelog entry format and its guards): pushy trigger description, numbered steps, explicit outputs and stop conditions, and a short rationalization table where the discipline needs armor. Depth lives in `references/` files loaded only when needed. Those restate each other — when you change a step, re-read the `description` and the table, where there is one, for a surviving contradiction; an agent that meets a new step and an old line resolves toward the old line. Blank `.ratchet/` file templates in `using-ratchet/templates/` mirror each owning skill's format block — change one, re-check the other.
 

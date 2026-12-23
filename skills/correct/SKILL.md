@@ -33,15 +33,16 @@ The fix is the first of these that works: remove the chance (one shared function
 
 ## Step 1: List
 
-Read `.ratchet/MISTAKES.md` first, if it exists: the known mistakes and what an approver decided. For a row with a fix task and no date in "fixed on", find the date when the fix came to `main` of that repo. You write it in the file at the end.
-
-Run each command of this skill in Bash, from the root of the repo you are in. `findings.py` is in the folder of this file.
+Run each command of this skill in Bash, in the folder that holds the repos. The first command goes there, also from a git worktree. `findings.py` is in the folder of this file.
 
 ```bash
+cd "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.."
 python "<folder of this file>/findings.py" > "<scratch folder>/findings.txt"
 ```
 
-It gives each Critical (`C`) and Important (`I`) finding of each repo next to this one: the review file, then one line for each finding with its line number, the start of its title and the start of its reason. The last line gives the counts. To read the repos of another folder, give its path after `findings.py`.
+It gives each Critical (`C`) and Important (`I`) finding of each repo in the folder: the review file, then one line for each finding with its line number, the start of its title and the start of its reason. The last line gives the counts. If it finds no review files, ask where the repos are.
+
+Then read `*/.ratchet/MISTAKES.md`, if there is one: the known mistakes and what an approver decided. For an approved row with no date in "fixed on", look for its fix on the main branch of each repo that the row names. When all of them have it, the date of the last one is "fixed on". You write it in the file at the end.
 
 ## Step 2: Read all of it
 
@@ -54,34 +55,34 @@ After the last part, go through the file one more time with the list. Look for t
 ## Step 3: Check each candidate
 
 Begin with the causes that have the most tasks. Do all five steps for each cause that goes in the table.
-The commands use `origin/HEAD`, the main branch of a repo. In a repo that does not have it, use `HEAD`.
+The commands use `origin/HEAD`, the main branch of a repo. In a repo that does not have it, use the branch with its newest code, and name it in the report.
 
-1. Open the full record of each finding, at its line. Remove the ones with another cause.
+1. Open the full record of each finding, at its line. Remove the ones with another cause, and the ones that were declined because they are not true.
    When two repos have the fault in code that does the same job, find the commit that added the faulty line in each repo. It is the first one that this command gives, also when the file moved:
    ```bash
-   MSYS_NO_PATHCONV=1 git -C ../<repo> log --reverse -S'<text of the faulty line>' --format='%h %ad %s%n%b' --date=short origin/HEAD
+   MSYS_NO_PATHCONV=1 git -C <repo> log --reverse -S'<text of the faulty line>' --format='%h %ad %s%n%b' --date=short origin/HEAD
    ```
    Count one task only when its text says that the code came from the other repo ("ported from", "a copy of"). The name of a repo alone does not show a copy.
 2. Search the Minor findings and the lessons for the same cause, with the words of more than one repo. A Minor finding counts. A lesson does not count, because lessons are copied between repos; but when it names a mistake of its own task that no review record holds, that mistake counts.
    ```bash
-   grep -rniE "<words>" ../*/.ratchet/review ../*/.ratchet/LESSONS.md --exclude={*ponytail*,*no-comments*,*vsa-review*,*zero-context-review*} --exclude-dir=*no-comments*
+   grep -rniE "<words>" */.ratchet/review */.ratchet/LESSONS.md --exclude={*ponytail*,*no-comments*,*vsa-review*,*zero-context-review*} --exclude-dir=*no-comments*
    ```
 3. Compare the dates. Mistakes after the lesson show that the lesson does not stop them.
 4. Search the code of today in **every** repo, also in the repos that have no finding. Read the code around each match before you say that the fault is there. `MSYS_NO_PATHCONV=1` stops Git Bash from changing a pattern that starts with `/`. Read no `.env*` file.
    ```bash
-   MSYS_NO_PATHCONV=1 git -C ../<repo> grep -nE "<pattern>" origin/HEAD -- ':!*.env*'
+   MSYS_NO_PATHCONV=1 git -C <repo> grep -nE "<pattern>" origin/HEAD -- ':!*.env*'
    ```
-5. Look for an open issue about the fault: `.ratchet/issues/`, the place that its `README.md` names, and each `issues/` folder in the code. A fault with an open issue is known, not new.
+5. Look for an issue about the fault: `.ratchet/issues/`, the place that its `README.md` names, and each `issues/` folder in the code. A fault with an issue is known, not new. If the issue is declined, give its date and reason, and recommend no fix without a new case.
 
 In `.ratchet/`, read only `review/`, `issues/`, `LESSONS.md` and `MISTAKES.md`. The other folders hold plans and opinions, not reviewed faults.
 
 ## Step 4: Report, then stop
 
 1. **Came back:** each mistake that happened again after its "fixed on" date. Leave this out when there is none.
-2. **The repeats:** one table, one row for each cause: number, cause, tier, tasks and repos, fix, and the state on `main` today: **open**, **known** (open, and an issue holds it), **held** (the code already prevents a new one), **fixed by hand** (not in the code, but nothing prevents a new one) or **not clear** (you searched, and the code does not show it: say why). Put the open ones first. For a held row, the fix is the one that holds it. Give the same fix number to the causes that one fix covers.
-3. **The proof of each row:** each task with `<repo>/.ratchet/review/<file>:<line>`, and "Minor" where it is; the two past mistakes that prove the fix (a check must fail on both), in every row, also a held one; the lesson and what came after it; where the fault is in the code today, or "not found in main".
+2. **The repeats:** one table, one row for each cause: number, cause, tier, tasks and repos, fix, and the state on the main branch today: **open**, **known** (open, and an issue holds it), **held** (the code already prevents a new one), **fixed by hand** (not in the code, but nothing prevents a new one) or **not clear** (you searched, and the code does not show it: say why). Put the open ones first. For a held row, the fix is the one that holds it. Give the same fix number to the causes that one fix covers.
+3. **The proof of each row:** each task with `<repo>/.ratchet/review/<file>:<line>`, and "Minor" where it is; the two past mistakes that prove the fix (a check must fail on both), in every row, also a held one; the lesson and what came after it; where the fault is in the code today, or "not found".
 4. **Repeats that no check can catch,** with the reason.
-5. **Not counted:** the groups that looked like a repeat, and why they are not. Say if such a fault is still on `main`, or that you did not search.
+5. **Not counted:** the groups that looked like a repeat, and why they are not. Say if such a fault is still in the code, or that you did not search.
 6. **Recommended now:** three fixes at most, with the reason for the order. A fault that is still in the code and a mistake that came after its lesson go first. Recommend no fix in a repo that your instructions or your memory put on hold.
 7. **Limits:** what you did not read; what you read and did not run; the date of `origin/HEAD` in each repo; and that the script can miss a finding in a rare form.
 
@@ -89,9 +90,9 @@ Ask the approver which fixes to start. Then stop. Change no file in any repo bef
 
 ## After the approver decides
 
-Write one row for each cause in `.ratchet/MISTAKES.md` (create it the first time), and commit it like the other `.ratchet/` files:
+Write one row for each cause in the `MISTAKES.md` that you read, and commit it like the other `.ratchet/` files. There is one file for all the repos: the first time, create it in the `.ratchet/` of the repo you started from, and say where it is.
 
-| cause | tier | tasks | decision | decided on | fix task | fixed on |
+| cause | tier | tasks | decision | decided on | fix, and each repo that gets it | fixed on |
 |---|---|---|---|---|---|---|
 
-Take the dates from `date`. "Fixed on" stays empty until the fix is on `main`. A declined fix gets a row too, so that the next run does not ask again without a new case.
+Take the dates from `date`. "Fixed on" stays empty until the fix is on the main branch of each of these repos. A declined fix gets a row too, so that the next run does not ask again without a new case.

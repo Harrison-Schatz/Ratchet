@@ -6,8 +6,8 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 
 ### Added
 - `/ratchet:correct` now finds the code mistakes that two or more tasks made, in the review records of every repository in one folder, and recommends a fix for each. (#19)
-- Only a person can start it; no agent runs it by itself. (#19)
-- Your decision on each mistake is now kept in `.ratchet/MISTAKES.md`, and the next run reports each mistake that came back after its fix. (#19)
+- Only a person can start `/ratchet:correct`, not an agent. (#19)
+- Your decision on each mistake is now kept in one `.ratchet/MISTAKES.md`, and the next run reports each mistake that came back after its fix. (#19)
 
 ## 0.8.0 — 2026-12-22
 

@@ -1,24 +1,18 @@
-"""Print each Critical and Important finding in the review records of all repos, one line for each.
-
-    python findings.py [folder that holds the repos]
-
-With no folder, it takes the one that holds the repo you are in.
-"""
+"""Print each Critical and Important finding in the review records of all repos in this folder, one line for each."""
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-SEVERITY = r"(Critical|Important|Minor|Nit)"
+SEVERITY = r"(Critical|Important|Minor)"
 ID = r"[A-Z][\w-]*\d"
-SEVERITY_HEADING = re.compile(rf"[#*\s]*{SEVERITY}s?(?: findings)?[\W\d]*$", re.I)
+SEVERITY_HEADING = re.compile(rf"[#*\s]*{SEVERITY}(?: findings)?[\W\d]*$", re.I)
 SEVERITY_ITEM = re.compile(
-    rf"\s{{0,3}}(?:\d+[.)]|[-*#])\W*(?:(?:{ID}|Finding \d+)\W*)?(?:\d+[.)]\s*)?{SEVERITY}"
-    rf"(?:[\s(]*(?:{ID}|\d+)\b)?(?:[\s—:,|*)-]|\.\s)+(.+)", re.I)
+    rf"(?:\d+[.)]|[-*#])\W*(?:(?:{ID}|Finding \d+)\W*)?(?:\d+[.)]\s*)?{SEVERITY}(?:[\s—:,|*)-]|\.\s)+(.+)", re.I)
 TABLE_ROW = re.compile(rf"\|[^|]*\|[^|]*\b{SEVERITY}\b[^|]*\|\s*(.+)", re.I)
-FORMS = [re.compile(r"\s?" + form) for form in (
+FORMS = [re.compile(form) for form in (
     r"#{3,4}", r"\d+[.)]", r"[-*]?\s*\*\*", rf"r?{ID}[.:]\s", rf"[-*]\s*{ID}\W", r"[-*]\s*`?[\w./-]+\.[a-z0-9]{2,5}\b")]
-PLAIN_BULLET = re.compile(r"\s?[-*]\s")
+PLAIN_BULLET = re.compile(r"[-*]\s")
 NONE = re.compile(r"\W*none\b(?! of)", re.I)
 
 
@@ -54,26 +48,21 @@ def read(text):
     return found
 
 
-def folder_of_the_repos():
-    here = Path.cwd()
-    return next((p.parent for p in (here, *here.parents) if (p / ".ratchet").is_dir()), here)
-
-
-def main(folder):
+def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    records = sorted(Path(folder).glob("*/.ratchet/review/*.md"))
+    records = sorted(Path().glob("*/.ratchet/review/*.md"))
     if not records:
-        sys.exit(f"no review files in {folder}")
+        sys.exit(f"no review files in the repos of {Path.cwd()}")
     total = 0
     for record in records:
         serious = [f for f in read(record.read_text("utf-8", "replace")) if f.severity in ("Critical", "Important")]
         total += len(serious)
         if serious:
-            print(record.relative_to(folder).as_posix())
+            print(record.as_posix())
         for f in serious:
             print(f"  {f.line} {f.severity[0]} {f.title[:210]} ~ {f.why[:110]}")
     print(f"{total} findings, {len(records)} review files, {len({r.parts[-4] for r in records})} repos")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else folder_of_the_repos())
+    main()

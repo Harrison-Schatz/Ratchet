@@ -65,7 +65,7 @@ The tier set by `sizing-the-task` determines the BUILD path:
 | Landing anything; "release notes"; "what shipped in this version"; a project with no changelog yet | `writing-the-changelog` |
 | About to say "done", "fixed", "passing", or any synonym | `verifying-done` |
 
-**One skill only the user starts: `correct`** (`/ratchet:correct`). It finds the code mistakes that two or more tasks made, in one repo or in many. It is not in your list of skills; never do its work unasked. When a mistake comes back after its lesson, tell the user that this skill exists.
+**Only the user starts `correct`** (`/ratchet:correct`); never do its work unasked. When a mistake comes back after its lesson, tell the user that it exists: it finds the code mistakes that two or more tasks made.
 
 ## The three structural rules
 
