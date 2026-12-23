@@ -38,7 +38,7 @@ Most agent process frameworks have one pipeline and one speed. In practice that 
 | Plans rot the moment reality disagrees | **Plans are hypotheses** with a change log and a defined replan protocol |
 | "Done!" without proof | **Structural gate**: no completion claim without a freshly-run command and its output on record |
 | Legacy code with no tests gets apologies, not workflows | **Brownfield is first-class**: characterization tests and a six-move seam catalog |
-| The same project-specific mistake, every session | **`LESSONS.md`**: retrospectives write `when / rule / because` entries every future session loads. |
+| The same project-specific mistake, every session | **`LESSONS.md`**: retrospectives write `when / rule / because` entries every future session loads |
 
 ## The failure modes
 

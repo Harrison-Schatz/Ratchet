@@ -33,11 +33,16 @@ The fix is the first of these that works: remove the chance (one shared function
 
 ## Step 1: List
 
-Run each command of this skill in Bash, in the folder that holds the repos. The first command goes there, also from a git worktree. `findings.py` is in the folder of this file.
+Find the folder that holds the repos. This Bash command prints it, from a repo, a subfolder or a git worktree. If you are in that folder already, do not run it.
 
 ```bash
-cd "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.."
-python "<folder of this file>/findings.py" > "<scratch folder>/findings.txt"
+cd "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.." && pwd
+```
+
+Run each other command of this skill in that folder. Start each one with `cd "<that folder>" &&`, because the shell can go back to its first folder after a call. `findings.py` is in the folder of this file.
+
+```bash
+cd "<that folder>" && python "<folder of this file>/findings.py" > "<scratch folder>/findings.txt"
 ```
 
 It gives each Critical (`C`) and Important (`I`) finding of each repo in the folder: the review file, then one line for each finding with its line number, the start of its title and the start of its reason. The last line gives the counts. If it finds no review files, ask where the repos are.
@@ -55,7 +60,7 @@ After the last part, go through the file one more time with the list. Look for t
 ## Step 3: Check each candidate
 
 Begin with the causes that have the most tasks. Do all five steps for each cause that goes in the table.
-The commands use `origin/HEAD`, the main branch of a repo. In a repo that does not have it, use the branch with its newest code, and name it in the report.
+The commands use `origin/HEAD`, the main branch of a repo. In a repo that does not have it, use its main branch by name, or, if nobody uses that one, the branch with the newest code. Name it in the report.
 
 1. Open the full record of each finding, at its line. Remove the ones with another cause, and the ones that were declined because they are not true.
    When two repos have the fault in code that does the same job, find the commit that added the faulty line in each repo. It is the first one that this command gives, also when the file moved:
@@ -72,7 +77,7 @@ The commands use `origin/HEAD`, the main branch of a repo. In a repo that does n
    ```bash
    MSYS_NO_PATHCONV=1 git -C <repo> grep -nE "<pattern>" origin/HEAD -- ':!*.env*'
    ```
-5. Look for an issue about the fault: `.ratchet/issues/`, the place that its `README.md` names, and each `issues/` folder in the code. A fault with an issue is known, not new. If the issue is declined, give its date and reason, and recommend no fix without a new case.
+5. Look for an issue about the fault: `.ratchet/issues/`, the place that its `README.md` names, and each `issues/` folder in the code. A fault with an open issue is known, not new. A closed issue does not count: the fault came back. If the issue is declined, give its date and reason, and recommend no fix without a new case.
 
 In `.ratchet/`, read only `review/`, `issues/`, `LESSONS.md` and `MISTAKES.md`. The other folders hold plans and opinions, not reviewed faults.
 
@@ -90,7 +95,7 @@ Ask the approver which fixes to start. Then stop. Change no file in any repo bef
 
 ## After the approver decides
 
-Write one row for each cause in the `MISTAKES.md` that you read, and commit it like the other `.ratchet/` files. There is one file for all the repos: the first time, create it in the `.ratchet/` of the repo you started from, and say where it is.
+Write one row for each cause in the `MISTAKES.md` that you read, and commit it like the other `.ratchet/` files. There is one file for all the repos: the first time, create it in the `.ratchet/` of the repo you started from (its main checkout, not a worktree), and say where it is.
 
 | cause | tier | tasks | decision | decided on | fix, and each repo that gets it | fixed on |
 |---|---|---|---|---|---|---|
