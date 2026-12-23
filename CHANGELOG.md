@@ -2,6 +2,13 @@
 
 Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated ISO 8601.
 
+## 0.9.0 — 2026-12-23
+
+### Added
+- Ratchet now has a new command, `/ratchet:correct`: it reads the review records of every repository in one folder, finds the code mistakes that two or more tasks made, and recommends a fix for each. (#19)
+- Only a person can start `/ratchet:correct`, not an agent. (#19)
+- Your decision on each mistake is now kept in one file for all repositories in the folder: `MISTAKES.md`, in the `.ratchet/` folder of the repository where you first ran the command. The next run reads it and reports each mistake that came back after its fix. (#19)
+
 ## 0.8.0 — 2026-12-22
 
 ### Added
