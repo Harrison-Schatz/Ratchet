@@ -9,7 +9,7 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 
 ### Changed
 - The plan for a feature is now about a page: the approach, the risks, and how each acceptance check will be proven. Before, the agent wrote out every step in advance. (#21)
-- During a build, the agent now saves its progress on disk with every working commit: what is done, what is left, and what comes next. Before, it saved a step number such as "3 of 7". Tasks that you started with an older version can still be resumed. (#21)
+- During a build, the agent now saves a list of what is done and what is left, together with what comes next, in the same step as each working commit. Before, it saved a step number such as "3 of 7" and what comes next, and only after the commit. Tasks that you started with an older version can still be resumed. (#21)
 - When you change direction in the middle of a build, the agent now updates the brief and the plan with what you said before it goes on. (#21)
 - `using-ratchet`, the skill that every session loads first, is about half as long. (#21)
 
