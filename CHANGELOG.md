@@ -5,7 +5,7 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 ## 0.10.0 — 2026-12-28
 
 ### Changed
-- Every task now gets a state file and a row in the list of active tasks before the first edit, however small the task is, so that agents who work at the same time can see each other's files. Before, only the two larger task sizes had them. (#20)
+- Every task now gets a state file and a row in the list of active tasks before the first edit, however small the task is, and the state file names the source files that the task will change, so that agents who work at the same time stay out of each other's way. Before, only the two larger task sizes had them. (#20)
 - The first task in a repository now creates the `.ratchet/` folder, even if it only fixes a typo, and the proof that the change works goes in the task's log there. Before, a change of the smallest size did not create the folder, and that proof went in the commit message. (#20)
 
 ### Fixed
