@@ -9,13 +9,13 @@ Five scenarios traced skill-by-skill against the catalog as written. Where a tra
 | # | Skill | What happens |
 |---|---|---|
 | 1 | `using-ratchet` | Step 0: no `.ratchet/STATE.md` (or idle). No LESSONS.md. Routes "change request" → `sizing-the-task`, before any clarifying question. |
-| 2 | `sizing-the-task` | Step 1 risk surfaces: none. Step 2: 1 file, no interface change, acceptance check statable in one sentence ("README line 12 reads 'the', not 'teh'"), one revert undoes it → **Tier 0**. No record written before the work. Hand-off: "implement now." |
+| 2 | `sizing-the-task` | Step 1 risk surfaces: none. Step 2: 1 file, no interface change, acceptance check statable in one sentence ("README line 12 reads 'the', not 'teh'"), one revert undoes it → **Tier 0**. Step 3 claims it: `.ratchet/` created, state file and roster row at phase `executing`. Hand-off: "implement now." |
 | 3 | — | Edit the file. Tier 0 may work directly on the default branch (using-ratchet rule 3 binds only "past Tier 0"). |
-| 4 | `verifying-done` | T0 row: run the proving observation fresh (`grep -n "teh" README.md` → no hits; the corrected line shown). Repo has no `.ratchet/` → rule says do NOT create one for Tier 0: evidence goes in the commit message + report. Scope check: diff touches 1 file, matches request. |
+| 4 | `verifying-done` | T0 row: run the proving observation fresh (`grep -n "teh" README.md` → no hits; the corrected line shown). The evidence goes in the one-line worklog `done` entry. Scope check: diff touches 1 file, matches request. |
 | 5 | `landing-the-change` (+ `writing-the-changelog` inline) | Convention: direct commit to default branch is legitimate for Tier 0. Tier 0 has no fan-out: `writing-the-changelog` runs inline — the entry rides the same commit, and `CHANGELOG.md` is created first if the repo has none. Commit `docs: fix typo in README ("teh" → "the"; grep verified clean)`. Step 4: retro only if a surprise occurred — none → skipped **by rule**. |
 
-**Artifacts on disk afterward:** one commit — the fix, its changelog entry, and `CHANGELOG.md` itself if the repo had none. No `.ratchet/`, no brief, no plan, zero questions asked.
-**Overhead vs. raw edit:** the sizing walk (~30 seconds) and one fresh grep. This is the proportionality requirement holding.
+**Artifacts on disk afterward:** one commit — the fix, its changelog entry, `CHANGELOG.md` itself if the repo had none, and `.ratchet/` with an empty roster, the closed state file and a one-line worklog. No brief, no plan, zero questions asked.
+**Overhead vs. raw edit:** the sizing walk, the claim and its close, and one fresh grep. This is the proportionality requirement holding.
 
 ---
 
@@ -24,7 +24,7 @@ Five scenarios traced skill-by-skill against the catalog as written. Where a tra
 | # | Skill | What happens |
 |---|---|---|
 | 1 | `using-ratchet` | Orient (no state in flight) → route to `sizing-the-task`. |
-| 2 | `sizing-the-task` | Step 1: **auth = risk surface → minimum Tier 2** regardless of size. Worklog `sizing` entry written; `.ratchet/` created (first Tier 1+ task); STATE.md → phase `briefing`. |
+| 2 | `sizing-the-task` | Step 1: **auth = risk surface → minimum Tier 2** regardless of size. Worklog `sizing` entry written; `.ratchet/` created (first task); state file and roster row → phase `briefing`. |
 | 3 | `writing-the-brief` | Explore codebase first (Express version, session handling, existing user model). Questions one at a time: which provider(s)? link to existing accounts or replace password auth? session vs JWT? Approaches (e.g., passport vs hand-rolled vs Auth0) with recommendation. Brief saved to `.ratchet/briefs/…` with observable acceptance checks ("GET /login redirects to Google consent; callback with valid code yields session cookie; invalid state param → 403, test proves it"), out-of-scope ("no account-merge UI, no refresh-token rotation"), risk note: "auth → second independent reviewer pass at review." **Blocking user approval.** STATE → `planning`. |
 | 4 | `planning-the-work` | Step 1 territory map finds: touched code has no tests AND **no test infrastructure exists** → plan Step 1 = bootstrap minimal runner (jest/vitest + one smoke test + `npm test` wired). Subsequent steps touching existing code (app bootstrap, session middleware) are marked `characterize-first`; new OAuth modules marked `test-first`. Each step: files + proof command + checkpoint. STATE → `executing`. |
 | 5 | `executing-with-checkpoints` | Setup: branch created; baseline = `no test infrastructure` recorded; gate criterion becomes "the suite that exists by the end passes." Step 1 bootstraps the runner (proof: smoke test passes). |
@@ -89,7 +89,7 @@ Context: the session crashed during step 4 of the plan — after editing files b
 
 ## Ambiguities the traces exposed → fixes applied
 
-1. **Tier 0 in a repo with no `.ratchet/`** (Scenario 1). `verifying-done` demanded a worklog evidence line; creating a state directory for a typo violates proportionality. **Fix:** `verifying-done` T0 row + `keeping-state` now state: Tier 0 never creates `.ratchet/`; evidence goes in the commit message and the user report; the directory is born at the first Tier 1+ task.
+1. **Tier 0 in a repo with no `.ratchet/`** (Scenario 1). `verifying-done` demanded a worklog evidence line; creating a state directory for a typo violates proportionality. **Fix:** `verifying-done` T0 row + `keeping-state` now state: Tier 0 never creates `.ratchet/`; evidence goes in the commit message and the user report; the directory is born at the first Tier 1+ task. **Replaced in 0.10.0:** a task with no state file is invisible to other agents, so every tier now claims its task, and the first task creates `.ratchet/`.
 2. **No test infrastructure at all** (Scenario 2). `executing-with-checkpoints` said "run the suite" against a project with no runner; `planning-the-work` assumed a discipline could run. **Fix:** `planning-the-work` Step 1 now mandates a bootstrap-runner first step when no infrastructure exists; `executing-with-checkpoints` setup gained a third baseline branch (`no suite exists` → record it; gate criterion becomes "the suite that exists by the end passes").
 
 Checked and confirmed unambiguous without fixes: the Tier 0 default-branch exception (stated in both `using-ratchet` rule 3 and `landing-the-change`), the structural-vs-intent fork in `replanning-on-surprise` (classification table covers the disaster scenario both ways), the mid-step-death recovery (the `resuming-work` reconciliation table's second row decides it), and the second-surprise escalation trigger (stated identically in `sizing-the-task` and `replanning-on-surprise`).

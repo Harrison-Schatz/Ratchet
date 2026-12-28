@@ -94,6 +94,8 @@ worklog: .ratchet/worklog/2026-06-09-oauth-login.md
 review:  .ratchet/review/2026-06-09-oauth-login-*.md
 ```
 
+At Tier 0 and 1, the phase is `executing` from the claim to the gate, and the file has no `step:`, `brief:` or `plan:` line.
+
 On a Tier 3 task, `tier:` stays 3 whatever the current milestone's tier, `parent:` points at the parent brief, and `brief:` and `plan:` at the current milestone's files.
 
 "Next action" is the most important line in the system: ONE imperative sentence a stranger could execute. "Continue working" is a violation; "Run step 4 of the plan; note the refresh endpoint returns 204 not 200 (worklog 15:30)" is the standard. A task with no work left does not sit idle-in-place — it LANDS: its row leaves the roster and its state file stays, marked `phase: done` (see `landing-the-change`). An empty roster means nothing is active.
@@ -146,7 +148,7 @@ Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocke
 
 | Moment | Write |
 |---|---|
-| Task sized | worklog `sizing` (+ DoD for Tier 1) ; roster row + `state/<id>.md` if Tier 2+ |
+| Task sized | roster row + `state/<task-id>.md`, at every tier; worklog `sizing` (Tier 1: the DoD; Tier 0: no entry yet) |
 | Milestone sized or split | worklog `sizing (M<N>)` or `escalation (M<N>)`; task state file: phase, pointers, next action |
 | Brief approved / plan written | task state file: phase change |
 | Plan step proven | worklog `evidence`; task state file: step tick + next action |
@@ -156,7 +158,7 @@ Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocke
 | Finding triaged | its `→ disposition:` line in the review record that holds it, `review/<task-id>-<lens>-r<N>.md` (mechanics: `reviewing-the-diff`) |
 | Gate passed, change landed | worklog `done`; row leaves roster; task state file: phase `done`, and it stays. A milestone: `landing-the-change` Step 3 |
 
-Tier 0 writes exactly one line to its `worklog/<task-id>.md` at the end (`done`, with its evidence) and touches nothing else. A Tier 0 milestone also gets its sizing entry, its state file updates and `landing-the-change` Step 3. A Tier 0 change that lands through a PR also gets the record of its text reading, if one runs (`landing-the-change` Step 2). If no `.ratchet/` exists yet, Tier 0 does not create it — the evidence line goes in the commit message and the report to the user; the directory (and the task's `worklog/` file) is born at the first Tier 1+ task.
+Tier 0 writes three things: the claim before the edit (roster row + state file), one `done` line with its evidence in `worklog/<task-id>.md`, and the close (row off the roster, state file `phase: done`). A Tier 0 milestone also gets its sizing entry, its state file updates and `landing-the-change` Step 3. A Tier 0 change that lands through a PR also gets the record of its text reading, if one runs (`landing-the-change` Step 2). No `.ratchet/` yet → the first task creates it, whatever its tier.
 
 ## Rationalization check
 

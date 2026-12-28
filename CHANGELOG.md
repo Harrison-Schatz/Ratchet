@@ -2,6 +2,17 @@
 
 Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated ISO 8601.
 
+## 0.10.0 — 2026-12-28
+
+### Changed
+- Every task now gets a state file and a row in the list of active tasks before the first edit, however small the task is, so that agents who work at the same time can see each other's files. Before, only the two larger task sizes had them. (#20)
+- The first task in a repository now creates the `.ratchet/` folder, even if it only fixes a typo. Before, a change of the smallest size left the folder out and put its evidence in the commit message. (#20)
+
+### Fixed
+- After a build, the agent is now told to run the review first and the final check second. Before, one skill gave the opposite order, although the final check needs a finished review. (#20)
+- An agent that has to wait for your answer now writes its question in the task's own state file, where the next session looks for it. Before, two skills sent the question to `STATE.md`, which only lists the active tasks. (#20)
+- A small task that is picked up again in a new session now continues from its state file. Before, the agent was sent to the skill that runs a written plan, and small tasks have no plan. (#20)
+
 ## 0.9.0 — 2026-12-23
 
 ### Added

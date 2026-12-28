@@ -47,7 +47,7 @@ git log --oneline -10       # do commits match the plan's checkpointed steps?
 - The state file's **Blocked on** names a question → check whether the blocking answer has arrived (in the user's message, or overtaken by events). If not, ask it again — once — and stop.
 - A milestone's PR has merged and the worklog has no `done` entry for it → `landing-the-change` Step 3 if its gate evidence is on record; if not, `verifying-done` on the merged commit first.
 - A Tier 3 task between milestones (its brief approved, none in progress, some left in its list), whatever the phase or "Next action" says → `sizing-the-task` for the next one. A recorded wait for the user's word still holds: ask, and stop.
-- A Tier 0 or 1 milestone in progress → continue from its `sizing (M<N>)` entry, then `verifying-done`.
+- A Tier 0 or 1 task or milestone in progress has no plan to re-enter → continue from the state file's "Next action" and its sizing entry, if it has one, then `verifying-done`.
 - phase `executing` → re-enter `executing-with-checkpoints` at the recorded step.
 - phase `briefing`/`planning` → re-enter that skill where its artifact left off.
 - phase `verifying`/`landing` → `verifying-done` (gates re-run from scratch; stale evidence is no evidence).
