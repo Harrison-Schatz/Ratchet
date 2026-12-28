@@ -81,7 +81,7 @@ Re-run this skill IMMEDIATELY when any trigger fires:
 | Second surprise on the same task (see `replanning-on-surprise`) | up one tier |
 | The "feature" turned out to be a rename | down, with a stated reason |
 
-Escalation procedure: stop work, append a worklog entry (`— escalation`, old tier → new tier, the trigger), set the new tier and phase in the state file and roster row (`keeping-state`), keep all work that survives, then enter the new tier's path where it makes sense (usually `writing-the-brief` — the brief can be written around work already done). De-escalation requires the same writes, with the reason in the entry. A milestone's entry is headed `— escalation (M<N>)`, and its move to Tier 3 is a split ("Sizing a milestone").
+Escalation procedure: stop work, append a worklog entry (`— escalation`, old tier → new tier, the trigger), set the new tier, phase and "Next action" in the state file and the roster row to match (`keeping-state`; for a milestone, `tier:` stays 3), keep all work that survives, then enter the new tier's path where it makes sense (usually `writing-the-brief` — the brief can be written around work already done). De-escalation requires the same writes, with the reason in the entry. A milestone's entry is headed `— escalation (M<N>)`, and its move to Tier 3 is a split ("Sizing a milestone").
 
 ## Stop conditions
 
