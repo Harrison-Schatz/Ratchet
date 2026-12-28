@@ -16,7 +16,7 @@ Run the plan one step at a time. Every step ends in a provable, committed, recor
    - **Green** → proceed.
    - **Red** → STOP. Record which tests already fail (these are not yours to fix silently, and not yours to worsen). Ask the user whether to proceed-around or fix-first, unless LESSONS.md already answers it. Your gate later is "no NEW failures."
    - **No suite exists** → record `baseline: no test infrastructure` and confirm the plan's first step bootstraps a minimal runner (per `planning-the-work` Step 1); the gate criterion becomes "the suite that exists by the end passes."
-3. Update `.ratchet/STATE.md`: phase `executing`, step 0 of N.
+3. Update the task's state file and roster row: phase `executing`, step `0 of N`.
 
 ## The loop — for each plan step
 
@@ -33,7 +33,7 @@ Run the plan one step at a time. Every step ends in a provable, committed, recor
 ## Stop conditions (the ONLY reasons to halt the loop)
 
 - An escalation trigger fires (`sizing-the-task`: blown estimates, new risk surface, second surprise).
-- A step is blocked on information only the user has → ask the specific question, record it under STATE.md "Blocked on", stop.
+- A step is blocked on information only the user has → ask the specific question, record it under "Blocked on" in the task's state file, stop.
 - Evidence contradicts the brief's assumptions → `replanning-on-surprise`.
 - All steps done → proceed to **Finish** below.
 
@@ -46,14 +46,14 @@ Steps marked parallel-safe in the plan may be dispatched via `delegating-to-agen
 ## Finish
 
 When the last step's checkpoint is written:
-1. Update STATE.md: phase `verifying`.
-2. Invoke `verifying-done` (T2 gate: full suite, acceptance checks, scope diff).
-3. Then `reviewing-the-diff`, then `landing-the-change`. Do not announce completion before those gates — the words "done", "complete", "working" are owned by `verifying-done`.
+1. Set the state file's "Next action" to "Run `reviewing-the-diff`", then invoke it. The phase stays `executing` until the review is finished.
+2. Update the task's state file and roster row: phase `verifying`, "Next action" "Run `verifying-done`".
+3. Invoke `verifying-done` (T2 gate: full suite, acceptance checks, scope diff), then `landing-the-change`. Do not announce completion before those gates — the words "done", "complete", "working" are owned by `verifying-done`.
 
 ## Rationalization check
 
 | Thought | Reality |
 |---|---|
 | "Committing every step is noisy" | Squash at landing if the project prefers. Durable beats tidy mid-flight. |
-| "I'll update STATE.md at the end" | The end is exactly what a dying session never reaches. Update at the click. |
+| "I'll update the state file at the end" | The end is exactly what a dying session never reaches. Update at the click. |
 | "The plan says X but Y is clearly better" | Maybe! That's a change-log entry via replanning-on-surprise — 2 minutes — not a silent fork. |

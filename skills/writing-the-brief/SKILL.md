@@ -76,7 +76,7 @@ If the user is unavailable (autonomous run): record your interpretation and assu
 
 ## Step 6 — Hand off
 
-- **Tier 2 brief approved:** update `.ratchet/STATE.md` (phase: `planning`), then invoke `planning-the-work`, the ONLY skill that follows it.
+- **Tier 2 brief approved:** update the task's state file and roster row (phase: `planning`), then invoke `planning-the-work`, the ONLY skill that follows it.
 - **Tier 3 brief approved:** record the approval under its title, set phase `sizing`, then invoke `sizing-the-task` for the next milestone in its list. A Tier 3 task has no plan file of its own; the milestone list is its plan.
 
 ## Stop conditions

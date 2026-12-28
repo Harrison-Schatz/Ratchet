@@ -41,17 +41,19 @@ If the change touches ANY of these, the tier is **minimum 2**, regardless of siz
 
 When honestly unsure between two tiers, take the higher one — escalating later costs more than starting one tier up.
 
-## Step 3 — Record the sizing
+## Step 3 — Claim the task and record the sizing
 
-- **Tier 0:** no record needed before the work; the worklog line at the end covers it. (A milestone always gets its entry — see "Sizing a milestone".)
-- **Tier 1:** append a **Definition of Done** to the task's `.ratchet/worklog/<task-id>.md` (create `.ratchet/` + `worklog/` if missing — see `keeping-state`):
+At every tier, before any edit, write the task's `.ratchet/state/<task-id>.md` and its roster row in `.ratchet/STATE.md` (`keeping-state`; create `.ratchet/` if missing), with phase `executing` at Tier 0 and 1, `briefing` at Tier 2 and 3. Then the worklog:
+
+- **Tier 0:** no entry before the work; the `done` line at the end covers it. (A milestone always gets its entry — see "Sizing a milestone".)
+- **Tier 1:** append a **Definition of Done** to the task's `.ratchet/worklog/<task-id>.md`:
   ```
   ## [2026-06-09 14:30] 2026-06-09-rate-limit-fix — sizing
   Tier 1. Goal: <one sentence>.
   Done when: <1-3 observable checks, e.g. "requests over 100/min return 429; test proves it">
   Out of scope: <what you are explicitly NOT doing, e.g. "no per-user config, no dashboard">
   ```
-- **Tier 2/3:** same entry format, then update `.ratchet/STATE.md` with the new task id and phase `briefing`.
+- **Tier 2/3:** the same entry format.
 
 ## Step 4 — Hand off
 
@@ -79,7 +81,7 @@ Re-run this skill IMMEDIATELY when any trigger fires:
 | Second surprise on the same task (see `replanning-on-surprise`) | up one tier |
 | The "feature" turned out to be a rename | down, with a stated reason |
 
-Escalation procedure: stop work, append a worklog entry (`— escalation`, old tier → new tier, the trigger), keep all work that survives, then enter the new tier's path where it makes sense (usually `writing-the-brief` — the brief can be written around work already done). De-escalation requires the same entry with the reason. A milestone's entry is headed `— escalation (M<N>)`, and its move to Tier 3 is a split ("Sizing a milestone").
+Escalation procedure: stop work, append a worklog entry (`— escalation`, old tier → new tier, the trigger), set the new tier, phase and "Next action" in the state file and the roster row to match (`keeping-state`; for a milestone, `tier:` stays 3), keep all work that survives, then enter the new tier's path where it makes sense (usually `writing-the-brief` — the brief can be written around work already done). De-escalation requires the same writes, with the reason in the entry. A milestone's entry is headed `— escalation (M<N>)`, and its move to Tier 3 is a split ("Sizing a milestone").
 
 ## Stop conditions
 
@@ -90,6 +92,6 @@ Escalation procedure: stop work, append a worklog entry (`— escalation`, old t
 
 | Thought | Reality |
 |---|---|
-| "Obviously Tier 0, why write anything" | Tier 0 writes nothing up front — that IS the rule. But decide it, don't vibe it. |
+| "Obviously Tier 0, why write anything" | The claim is all that Tier 0 writes up front; it keeps other agents off your files. Decide the tier, don't vibe it. |
 | "Sizing is overhead" | It's five checkboxes. The overhead you fear is what sizing *prevents*. |
 | "It's probably fine without the risk check" | The risk list is six bullets. Auth bugs ship exactly this way. |

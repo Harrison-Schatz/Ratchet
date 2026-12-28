@@ -100,6 +100,7 @@ Load **`using-ratchet`** first — it routes every request and makes the rest pr
 | [`writing-the-brief`](skills/writing-the-brief/SKILL.md) | building the wrong thing |
 | [`planning-the-work`](skills/planning-the-work/SKILL.md) | executor ambiguity; drift |
 | [`executing-with-checkpoints`](skills/executing-with-checkpoints/SKILL.md) | context loss; silent improvisation |
+| [`reviewing-the-diff`](skills/reviewing-the-diff/SKILL.md) | scope creep; late intent misses |
 | [`verifying-done`](skills/verifying-done/SKILL.md) | completion theater; scope creep at the exit |
 | [`landing-the-change`](skills/landing-the-change/SKILL.md) | work declared done but never integrated |
 | [`retrospecting`](skills/retrospecting/SKILL.md) | repeating project-specific mistakes |
@@ -113,7 +114,6 @@ Load **`using-ratchet`** first — it routes every request and makes the rest pr
 | [`characterizing-legacy-code`](skills/characterizing-legacy-code/SKILL.md) / [`finding-seams`](skills/finding-seams/SKILL.md) | breaking legacy code |
 | [`debugging-to-root-cause`](skills/debugging-to-root-cause/SKILL.md) | confident wrong fixes |
 | [`delegating-to-agents`](skills/delegating-to-agents/SKILL.md) | subagent completion theater |
-| [`reviewing-the-diff`](skills/reviewing-the-diff/SKILL.md) | scope creep; late intent misses |
 | [`fresh-eyes-review`](skills/fresh-eyes-review/SKILL.md) | the author reviewing their own reasoning; intent misses; the “is it right” lens |
 | [`ponytail-review`](skills/ponytail-review/SKILL.md) | over-engineering — scope creep at the code level; the delete-list lens |
 | [`no-comments-review`](skills/no-comments-review/SKILL.md) | constraints held by prose — comments as unenforced rules, suppressions nobody can expire; the “what does it claim” lens |
@@ -145,7 +145,7 @@ Skills then list under the `ratchet` source (e.g. `ratchet:sizing-the-task`), an
 Then, either way:
 
 1. Ensure `using-ratchet` loads at session start — via your harness's session hook, or by listing it first in your project instructions (`CLAUDE.md`/`AGENTS.md`).
-2. Work normally. The first Tier 1+ task creates `.ratchet/` (blank templates for each file: `using-ratchet`, section "When setting up or standardizing Ratchet use these examples"); commit it — state that isn't pushed dies with the laptop. The first Tier 2 review asks which optional review standards the project follows (the standards and their defaults: `reviewing-the-diff`) and records your answer in `.ratchet/CONFIG.md`.
+2. Work normally. The first task creates `.ratchet/` (blank templates for each file: `using-ratchet`, section "When setting up or standardizing Ratchet use these examples"); commit it — state that isn't pushed dies with the laptop. The first Tier 2 review asks which optional review standards the project follows (the standards and their defaults: `reviewing-the-diff`) and records your answer in `.ratchet/CONFIG.md`.
 
 There is deliberately **no dependency on hooks or tooling**: even if nothing is injected, `.ratchet/STATE.md` sitting in the repo root is discoverable by any agent that lists the directory. The methodology degrades gracefully instead of failing silently. One skill, `correct`, runs a script and needs Python 3.8 or newer.
 

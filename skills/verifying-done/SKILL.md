@@ -29,7 +29,7 @@ description: Use BEFORE saying "done", "fixed", "complete", "passing", "works no
 
 | Tier | The claim requires, minimum |
 |---|---|
-| **T0** | The single proving command/observation, run fresh, recorded in the one-line worklog `done` entry. (For a doc/typo change: the rendered/grep'd result.) If the repo has no `.ratchet/` directory, do NOT create one for a Tier 0 task — put the evidence line in the commit message and your report to the user instead. |
+| **T0** | The single proving command/observation, run fresh, recorded in the one-line worklog `done` entry. (For a doc/typo change: the rendered/grep'd result.) |
 | **T1** | T0 + project test suite (no NEW failures vs. recorded baseline) + at least one test covering the change's failure path + diff-vs-DoD scope check |
 | **T2** | T1 + full suite & lint/build + EVERY acceptance check in the brief individually demonstrated + `reviewing-the-diff` completed with Critical/Important findings resolved |
 | **T3** | Every milestone in the parent brief's list passed the gate of its own tier + full suite + EVERY acceptance check in that brief individually demonstrated |

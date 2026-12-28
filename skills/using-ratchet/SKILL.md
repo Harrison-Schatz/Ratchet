@@ -19,7 +19,6 @@ Ratchet is the operating methodology for this project. It exists because agent w
    - **Empty roster, or doesn't exist** → continue.
    (A legacy single-snapshot STATE.md is a one-row roster: a task in flight there is the one to resume.)
 2. Check for `.ratchet/LESSONS.md`. If it exists, read it now — it contains project-specific rules earned from past failures. They override your defaults.
-3. If `.ratchet/` doesn't exist and the task will be Tier 1+, create it when sizing (see `keeping-state` for the layout).
 
 ## Step 1 — Route the request
 
@@ -42,9 +41,9 @@ ORIENT → SIZE → BUILD → VERIFY → RECORD
 
 The tier set by `sizing-the-task` determines the BUILD path:
 
-- **Tier 0 (patch):** implement directly → `verifying-done` (T0 evidence) → one line in its worklog file (`worklog/<task-id>.md`, or the commit message if no `.ratchet/` yet). Done. No brief, no plan, no questions. (Its changelog entry still rides the same commit — `writing-the-changelog`.)
+- **Tier 0 (patch):** implement directly → `verifying-done` (T0 evidence) → one `done` line in its worklog file, then close its state file and roster row (`keeping-state`; a milestone does `landing-the-change` Step 3 instead). Done. No brief, no plan, no questions. (Its changelog entry still rides the same commit — `writing-the-changelog`.)
 - **Tier 1 (task):** write Definition of Done in the task's worklog file → implement per `testing-by-default` → `verifying-done` (T1) → `landing-the-change`.
-- **Tier 2 (feature):** `writing-the-brief` → `planning-the-work` → `executing-with-checkpoints` → `verifying-done` (T2) → `landing-the-change` → `retrospecting`.
+- **Tier 2 (feature):** `writing-the-brief` → `planning-the-work` → `executing-with-checkpoints` → `reviewing-the-diff` → `verifying-done` (T2) → `landing-the-change` → `retrospecting`.
 - **Tier 3 (project):** `writing-the-brief` (the parent brief, with its milestone list) → then for each milestone: `sizing-the-task`, the path above for the tier it gets, and `landing-the-change` Step 3, at Tier 0 too.
 
 ## Cross-cutting skills — fire on their trigger, at any phase

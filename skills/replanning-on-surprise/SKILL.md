@@ -44,9 +44,9 @@ Second surprise on the same task = automatic sizing trigger regardless of class 
 5. Update the task's state file and roster row (step counts changed; "Next action" points into the new steps). Resume.
 
 **Intent-level:**
-1. Update STATE.md: `blocked` (or proceed-on-assumption only if the brief pre-authorized it in `## Assumed without confirmation`).
+1. Write the question under "Blocked on" in the task's state file (or proceed on the assumption, only if the brief pre-authorized it in `## Assumed without confirmation`).
 2. Present to the user: what was assumed, what was found (evidence), 2–3 viable responses with costs, your recommendation. Their answer amends the BRIEF (goal/checks/scope), then cascade: re-validate the plan against the amended brief.
-3. No user available + no pre-authorization → stop work, leave STATE.md blocked with the question; an answered question later costs minutes, a wrong guess costs the feature.
+3. No user available + no pre-authorization → stop work; an answered question later costs minutes, a wrong guess costs the feature.
 
 ## Step 4 — Resume at the right altitude
 

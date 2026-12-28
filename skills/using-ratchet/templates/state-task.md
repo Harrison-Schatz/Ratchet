@@ -4,9 +4,9 @@
 # Task state: <task-id>
 updated: <YYYY-MM-DD HH:MM>
 owner: <person or agent name>
-tier: <2 | 3>
+tier: <0 | 1 | 2 | 3>
 phase: <sizing | briefing | planning | executing | verifying | landing | retro | done>
-step: <N> of <M>
+step: <N> of <M>                              <!-- Tier 2 and 3 only -->
 branch: <branch name>
 owned paths: <repo-relative glob>, <repo-relative glob>
 worktree: <checkout path>                      <!-- optional: separate checkout -->
@@ -21,7 +21,7 @@ PR: <url>                                      <!-- optional: once opened -->
 
 ## Pointers
 parent:  .ratchet/briefs/<task-id>-brief.md   <!-- Tier 3 only -->
-brief:   .ratchet/briefs/<task-id>-brief.md
-plan:    .ratchet/plans/<task-id>-plan.md
+brief:   .ratchet/briefs/<task-id>-brief.md   <!-- Tier 2 and 3 only -->
+plan:    .ratchet/plans/<task-id>-plan.md     <!-- Tier 2 and 3 only -->
 worklog: .ratchet/worklog/<task-id>.md
 review:  .ratchet/review/<task-id>-*.md
