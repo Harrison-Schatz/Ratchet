@@ -34,7 +34,7 @@ Second surprise on the same task = automatic sizing trigger regardless of class 
 
 ## Step 3 — Amend, with the change on the record
 
-**The user approved this plan** (`status: APPROVED` under its title) → any change except a Local one needs their approval again: replace that line with `status: CHANGED <date>, waiting for approval`, set phase `planning`, show the changed part, and wait.
+**The user approved this plan** (`status: APPROVED` under its title) → any change except a Local one needs their approval again: replace that line with `status: CHANGED <date>, waiting for approval`, set phase `planning`, show the changed part, and wait as `planning-the-work` Step 2 says. Their approval puts `status: APPROVED` back, with the new date.
 
 **Local:** append one line to the plan's `## Change log`: date, what changed, why. If the plan's text is now wrong, correct it.
 
@@ -43,7 +43,6 @@ Second surprise on the same task = automatic sizing trigger regardless of class 
 2. Salvage audit: which finished pieces survive the new approach? Committed work that's now wrong gets reverted deliberately, with a change-log line — not left to rot misleadingly in the tree.
 3. Write the new approach into the plan, in the form it has (`planning-the-work` Step 2), and check that every acceptance check still has its proof.
 4. Change-log entry summarizing old approach → new approach → why.
-5. Update the task's state file: Done, Left, "Next action".
 
 **Intent-level:**
 1. Write the question under "Blocked on" in the task's state file (or proceed on the assumption, only if the brief pre-authorized it in `## Assumed without confirmation`).
@@ -52,7 +51,7 @@ Second surprise on the same task = automatic sizing trigger regardless of class 
 
 ## Step 4 — Resume at the right altitude
 
-Go back to the build: `planning-the-work` Step 3, or at Tier 1 `testing-by-default`. The brief was amended here, so `writing-the-brief` runs again only when the goal itself is a new one. The surprise is handled when the plan again describes the work — not when the workaround works.
+Whatever the class, first bring Done, Left and "Next action" in the state file up to date. Then go back to the build: `planning-the-work` Step 3, or at Tier 1 `testing-by-default`. The brief was amended here, so `writing-the-brief` runs again only when the goal itself is a new one. The surprise is handled when the plan again describes the work — not when the workaround works.
 
 ## What this skill is NOT for
 

@@ -13,7 +13,7 @@ A fresh session knows nothing. The previous session wrote everything needed to d
 
 First identify WHICH task you're resuming: the user names it, you own a row in the
 roster, or there's exactly one active row. Then, in order:
-1. `.ratchet/STATE.md` (roster) → find your task's row, then read `.ratchet/state/<task-id>.md` — phase, Done, Left, next action, blockers, owned paths.
+1. `.ratchet/STATE.md` (roster) → find your task's row, then read `.ratchet/state/<task-id>.md` — phase, Done, Left, next action, blockers, owned paths. An older file counts steps instead: `keeping-state` > Backward compatibility.
 2. `.ratchet/LESSONS.md` — rules that bind you this session.
 3. That task's brief and plan, and its parent brief if it has one (pointers in its state file), including the plan's **change log**.
 4. The task's worklog file `.ratchet/worklog/<task-id>.md` — decisions and surprises are context the plan alone won't give you.

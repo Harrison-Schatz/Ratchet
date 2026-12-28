@@ -160,8 +160,8 @@ Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocke
 |---|---|
 | Task sized | roster row + `state/<task-id>.md`, at every tier; worklog `sizing` (Tier 1: the DoD; Tier 0: no entry yet) |
 | Milestone sized or split | worklog `sizing (M<N>)` or `escalation (M<N>)`; task state file: phase, pointers, next action |
-| Brief approved / plan written | task state file + roster row: phase change |
-| Build started | the same, plus Left, next action and the plan's path |
+| Brief approved / plan written | task state file + roster row: phase change; the brief's or plan's path in the state file |
+| Build started | task state file + roster row: phase, branch; in the state file also Left and next action |
 | Working commit during a build | worklog `evidence`; task state file: Done, Left, next action |
 | Non-obvious choice made | worklog `decision` (one line: what + why) |
 | Reality contradicted an assumption | worklog `surprise` (then `replanning-on-surprise`) |

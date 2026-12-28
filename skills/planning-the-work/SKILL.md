@@ -11,13 +11,13 @@ The brief says what and why. The plan says how, in as few lines as the work need
 
 ## Step 1 — Set up, once per task or milestone
 
-1. **Branch.** Not on the task's branch yet → `git switch -c <task-id>` (a milestone: `<task-id>-m<N>`), or the isolation that the project or the harness has. Then read the branch name in `git status -sb`: a failed switch leaves you on the default branch.
+1. **Branch.** Not on the task's branch yet → `git switch -c <task-id>` (a milestone: `<task-id>-m<N>`), or the isolation that the project or the harness has. Then read the branch name in `git status -sb`: a failed switch leaves you on the default branch. Write the name in the state file and the roster row.
 2. **Baseline.** Run the test suite and log the result; `verifying-done` compares against it. Tests already failing → log which ones, and ask the user whether to fix them first, unless LESSONS.md answers it. No test suite → log `baseline: no test infrastructure`; a minimal test runner is the first piece of the build.
 3. **Untested code** that you will change → `characterizing-legacy-code` comes before the change.
 
 ## Step 2 — Plan
 
-Save it as `.ratchet/plans/<task-id>-plan.md`; a milestone's is `<task-id>-m<N>-plan.md`. No finished code in it.
+Save it as `.ratchet/plans/<task-id>-plan.md` (a milestone's: `<task-id>-m<N>-plan.md`, with the milestone's own brief on its `Brief:` line), and write its path in the state file. No finished code in it.
 
 ```markdown
 # Plan: <title>
@@ -45,7 +45,7 @@ A design decision that the brief left open → back to `writing-the-brief`. More
 
 ## Step 3 — Build
 
-**Start:** set phase `executing` in the state file and the roster row, and write Left, Next action and the plan's path in the state file. Test as `testing-by-default` says. Work that splits into independent parts → `delegating-to-agents`.
+**Start:** set phase `executing` in the state file and the roster row, and write Left and Next action in the state file. Test as `testing-by-default` says. Work that splits into independent parts → `delegating-to-agents`.
 
 - **Commit each piece as soon as it works, and save with it:** the evidence in the worklog, and Done, Left and Next action in the state file (`keeping-state`). Keep pieces small: a crash costs what is not committed.
 - **Keep going.** Do not ask whether to continue. Stop only when:
