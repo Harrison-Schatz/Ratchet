@@ -6,12 +6,17 @@ updated: <YYYY-MM-DD HH:MM>
 owner: <person or agent name>
 tier: <0 | 1 | 2 | 3>
 phase: <sizing | briefing | planning | executing | verifying | landing | retro | done>
-step: <N> of <M>                              <!-- Tier 2 and 3 only -->
 branch: <branch name>
 owned paths: <repo-relative glob>, <repo-relative glob>
 worktree: <checkout path>                      <!-- optional: separate checkout -->
 stack: <running-env label, host:port or url>   <!-- optional: dev environment -->
 PR: <url>                                      <!-- optional: once opened -->
+
+## Done                                        <!-- not at Tier 0 -->
+- <piece that is committed and proven>
+
+## Left                                        <!-- not at Tier 0 -->
+- <piece that is not>
 
 ## Next action
 <one imperative sentence a stranger could execute>

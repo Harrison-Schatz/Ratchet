@@ -54,7 +54,7 @@ A claim above your evidence is capped: tests passing but acceptance check 4 unde
 
 ## Handoff
 
-Gate passed → `landing-the-change` (after the T3 gate, its Step 3: nothing is left to merge). Gate passed for a mid-plan step → back to `executing-with-checkpoints` (step evidence uses the same rules, lighter weight).
+Gate passed → `landing-the-change` (after the T3 gate, its Step 3: nothing is left to merge). One piece proven in the middle of a build → back to `planning-the-work` Step 3 (its evidence follows the same rules, lighter weight).
 
 ## Rationalization check
 

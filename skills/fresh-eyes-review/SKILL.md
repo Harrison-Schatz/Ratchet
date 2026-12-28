@@ -11,7 +11,7 @@ You are reviewing a diff you did not write, and you were deliberately not told h
 
 ## What you get, and what you must not ask for
 
-The brief verbatim, the plan's step list and change log, and `BASE..HEAD`; for a milestone, also the parent checks its brief cites and the milestone list, copied from the parent brief. Nothing else. If a session narrative reaches you anyway, ignore it — and if part of the diff seems to *need* that narrative to make sense, that is itself a finding: code a reviewer cannot follow is code the next maintainer cannot follow.
+The brief verbatim, the plan, and `BASE..HEAD`; for a milestone, also the parent checks its brief cites and the milestone list, copied from the parent brief. Nothing else. If a session narrative reaches you anyway, ignore it — and if part of the diff seems to *need* that narrative to make sense, that is itself a finding: code a reviewer cannot follow is code the next maintainer cannot follow.
 
 **Read the brief first, then the diff.** Never the reverse. Diff-then-brief reviews what was built instead of what was asked, which is the exact failure this skill exists to catch.
 

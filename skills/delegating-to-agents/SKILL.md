@@ -1,6 +1,6 @@
 ---
 name: delegating-to-agents
-description: Use when work can be split across subagents — parallel-safe plan steps, multiple independent bug investigations, a broad codebase survey — or when the main session's context is filling with detail a delegate could absorb instead. Also use BEFORE accepting any subagent's "success" report. Covers when to delegate, how to brief a delegate, and the no-trust verification rule.
+description: Use when work can be split across subagents — independent parts of a build, multiple independent bug investigations, a broad codebase survey — or when the main session's context is filling with detail a delegate could absorb instead. Also use BEFORE accepting any subagent's "success" report. Covers when to delegate, how to brief a delegate, and the no-trust verification rule.
 ---
 
 # Delegating to Agents
@@ -11,7 +11,7 @@ A subagent is a fresh context: it knows exactly what you tell it, nothing else. 
 
 ## When to delegate — and when not
 
-**Delegate:** plan steps marked parallel-safe (disjoint files, no ordering); 2+ independent investigations (different failing test files, different subsystems); bulk mechanical work matching one description (apply pattern to N sites); wide read-only research whose detail you don't need in your context, only the conclusion.
+**Delegate:** parts of a build with disjoint files and no ordering; 2+ independent investigations (different failing test files, different subsystems); bulk mechanical work matching one description (apply pattern to N sites); wide read-only research whose detail you don't need in your context, only the conclusion.
 
 **Don't delegate:** tightly coupled steps (delegate B needs decisions A is still making); work needing accumulated session judgment (brief-writing, replanning, anything user-facing); tasks whose specification would be longer than doing it; **never two agents writing the same files concurrently** — shared files mean sequential or one agent.
 
@@ -19,7 +19,7 @@ A subagent is a fresh context: it knows exactly what you tell it, nothing else. 
 
 Every dispatch contains, pasted inline (a delegate told to "read the plan" reads it without the conversation that gave it meaning):
 1. **Goal** — one sentence.
-2. **Full task text** — the plan step / DoD verbatim, plus only the context that makes it actionable (relevant file paths, the surprising API behavior from the worklog, the project's test command, applicable LESSONS.md rules).
+2. **Full task text** — the plan's text for this part / the DoD, verbatim, plus only the context that makes it actionable (relevant file paths, the surprising API behavior from the worklog, the project's test command, applicable LESSONS.md rules).
 3. **Constraints** — files it may touch; files it must NOT touch; discipline expected (`test-first per RED-GREEN`); "do NOT fix unrelated things you find — report them." When delegates coexist, three more: "write nothing into the working tree — scratch in your own temp dir"; which checkout to read and verify against, when more than one exists; and, when they share one test environment (database, dev stack, port), exactly ONE runs the suite — the rest get read-only analysis, or targeted test ids only where the runner isolates them from the shared resource, plus "never report a red you did not reproduce alone." Concurrent runs corrupt each other and surface as failures in files nobody touched.
 4. **Output contract** — exactly what to return: files changed, commands run **with verbatim output**, what was NOT done, surprises encountered.
 5. **Escalation permission** — "if blocked or the task seems wrong, STOP and say so; a clear question beats a confident mess."
@@ -35,9 +35,9 @@ Every dispatch contains, pasted inline (a delegate told to "read the plan" reads
 
 **A delegate's report is a claim. Evidence is what YOU observe.** For each returned task:
 1. Look at the actual diff (`git diff` / read the files). Changes exist? Within the allowed file set? Untracked strays (`git status --short`) count too — a probe script left behind ships with the next `add -A`.
-2. Run the proving command yourself (the plan step's "Prove it", or the suite). The delegate's pasted output is *its* evidence; the gate needs *yours* — agents misread their own output, run stale commands, or test the wrong thing, without lying once.
+2. Run the proving command yourself (the one the plan names for this part, or the suite). The delegate's pasted output is *its* evidence; the gate needs *yours* — agents misread their own output, run stale commands, or test the wrong thing, without lying once.
 3. Cross-delegate check after parallel work: full suite once (delegates can each pass alone and conflict together), plus skim for overlapping edits.
-4. Only then checkpoint per `executing-with-checkpoints` (commit, evidence line, state-file tick — the evidence line cites YOUR run).
+4. Only then commit and save (`planning-the-work` Step 3); the evidence line cites YOUR run.
 
 Report says DONE but the diff is empty or the proof fails → the task is NOT done. Re-dispatch with the specific gap named, or do it yourself. Never paper over a failed delegation by "fixing it up" silently — the worklog records what happened.
 
@@ -45,10 +45,10 @@ Report says DONE but the diff is empty or the proof fails → the task is NOT do
 
 | Outcome | Move |
 |---|---|
-| Done, verified | Checkpoint; next |
-| Done with concerns | Read the concerns FIRST; correctness/scope concerns block the checkpoint until resolved |
+| Done, verified | Commit and save; next |
+| Done with concerns | Read the concerns FIRST; correctness/scope concerns block the commit until resolved |
 | Blocked / needs context | Answer and re-dispatch; missing context is the dispatcher's bug, fix the brief not the delegate |
-| Wrong because the STEP is wrong | Not a delegation failure — `replanning-on-surprise` |
+| Wrong because the PLAN is wrong | Not a delegation failure — `replanning-on-surprise` |
 | Failed twice on a well-briefed task | Stop re-rolling the dice: the task is under-specified or too big — split it, or do it inline where judgment lives |
 
 ## Rationalization check

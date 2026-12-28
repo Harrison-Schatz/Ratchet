@@ -6,6 +6,6 @@ updated: <YYYY-MM-DD HH:MM>
 
 ## Active tasks
 <!-- optional: a coordination column, e.g. `version claim` -->
-| task-id | owner | tier | phase | step | branch | state file | worklog |
-|---|---|---|---|---|---|---|---|
-| <task-id> | <owner> | <tier> | <phase> | <N/M> | <branch> | .ratchet/state/<task-id>.md | .ratchet/worklog/<task-id>.md |
+| task-id | owner | tier | phase | branch | state file | worklog |
+|---|---|---|---|---|---|---|
+| <task-id> | <owner> | <tier> | <phase> | <branch> | .ratchet/state/<task-id>.md | .ratchet/worklog/<task-id>.md |

@@ -25,14 +25,14 @@ The state file is a *claim*. Check it:
 
 ```
 git status                  # uncommitted changes? on the recorded branch?
-git log --oneline -10       # do commits match the plan's checkpointed steps?
+git log --oneline -10       # do the commits match what the state file lists as done?
 <project test command>      # does the suite state match the last evidence entry?
 ```
 
 | Finding | Meaning | Action |
 |---|---|---|
-| Repo matches the state file exactly | clean death at a checkpoint | continue from "Next action" |
-| Work exists beyond the last recorded step (uncommitted changes, extra commits) | died mid-step, after working but before recording | Read the diff. If the partial step is verifiable, finish its checkpoint (commit + evidence + state-file tick). If half-broken, prefer reverting to the last checkpoint over guessing intent — the plan can re-derive the step; a misunderstood half-edit can't be trusted. |
+| Repo matches the state file exactly | the session died right after a save | continue from "Next action" |
+| Work exists beyond what the state file lists as done (uncommitted changes, extra commits) | died after working, before saving | Read the diff. If you can prove the piece, finish it: commit, evidence, state file. If it is half-broken, go back to the last working commit instead of guessing what was meant; the brief and the plan are enough to build it again. |
 | The state file claims more than the repo shows | recorded optimistically, or wrong branch | trust the repo; correct the state file; log a `decision` entry noting the correction |
 | Tests now fail that the last evidence entry showed passing | environment drift or unrecorded change | `debugging-to-root-cause` before any new work |
 
@@ -40,7 +40,7 @@ git log --oneline -10       # do commits match the plan's checkpointed steps?
 
 1. Correct your task's state file (and its roster row) to match verified reality (this is the one case where you rewrite outside a phase boundary). Touch only your task's files — never another active task's.
 2. Append a worklog entry: `— decision: resumed; repo state <matched | reconciled: how>`.
-3. Tell the user where things stand — task, step N of M, anything reconciled, what you'll do next — as a short recap a reader with no context can follow. Do not re-litigate decisions already recorded in the brief/worklog — they were made; the record is the memory.
+3. Tell the user where things stand — task, what is done and what is left, anything reconciled, what you'll do next — as a short recap a reader with no context can follow. Do not re-litigate decisions already recorded in the brief/worklog — they were made; the record is the memory.
 
 ## Step 4 — Continue
 
@@ -48,7 +48,7 @@ git log --oneline -10       # do commits match the plan's checkpointed steps?
 - A milestone's PR has merged and the worklog has no `done` entry for it → `landing-the-change` Step 3 if its gate evidence is on record; if not, `verifying-done` on the merged commit first.
 - A Tier 3 task between milestones (its brief approved, none in progress, some left in its list), whatever the phase or "Next action" says → `sizing-the-task` for the next one. A recorded wait for the user's word still holds: ask, and stop.
 - A Tier 0 or 1 task or milestone in progress has no plan to re-enter → continue from the state file's "Next action" and its sizing entry, if it has one, then `verifying-done`.
-- phase `executing` → re-enter `executing-with-checkpoints` at the recorded step.
+- phase `executing` → `planning-the-work` Step 3, from the state file's "Next action".
 - phase `briefing`/`planning` → re-enter that skill where its artifact left off.
 - phase `verifying`/`landing` → `verifying-done` (gates re-run from scratch; stale evidence is no evidence).
 - the task is no longer on the roster (already landed) but the user references unfinished work → the record and the user disagree; show them the last `done` entry and ask what they're seeing. Their answer is probably a new task — `sizing-the-task`.

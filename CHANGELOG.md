@@ -2,6 +2,20 @@
 
 Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated ISO 8601.
 
+## 0.11.0 — 2026-12-28
+
+### Added
+- You can now ask for a thorough plan, with every step written out, and the agent waits for your approval before it builds. To get one for every feature, put `Plan: thorough` in `.ratchet/CONFIG.md`. (#21)
+
+### Changed
+- The plan for a feature is now about a page: the approach, the risks, and how each acceptance check will be proven. Before, the agent wrote out every step in advance. (#21)
+- During a build, the agent now saves its progress on disk with every working commit: what is done, what is left, and what comes next. Before, it saved a step number such as "3 of 7". Tasks that you started with an older version can still be resumed. (#21)
+- When you change direction in the middle of a build, the agent now updates the brief and the plan with what you said before it goes on. (#21)
+- `using-ratchet`, the skill that every session loads first, is about half as long. (#21)
+
+### Removed
+- The skill `executing-with-checkpoints` is gone, so an agent no longer has to follow a fixed loop for each step of a build. The rules that still matter are now in `planning-the-work`: work on a branch, record the state of the tests first, do not stop to ask whether to continue, and go to the review at the end. (#21)
+
 ## 0.10.0 — 2026-12-28
 
 ### Changed

@@ -1,6 +1,6 @@
 ---
 name: keeping-state
-description: Use whenever something worth surviving the session is learned or decided — a sizing, a decision, a surprise, evidence, a blocker — and at every phase boundary (sized → briefed → planned → executing step N → verifying → done). Also use when creating the .ratchet/ directory for the first time, or when unsure what belongs in STATE.md vs the worklog vs LESSONS.md vs CONFIG.md.
+description: Use whenever something worth surviving the session is learned or decided — a sizing, a decision, a surprise, evidence, a blocker — and at every phase boundary (sized → briefed → planned → executing → verifying → done) and with every working commit during a build. Also use when creating the .ratchet/ directory for the first time, or when unsure what belongs in STATE.md vs the worklog vs LESSONS.md vs CONFIG.md.
 ---
 
 # Keeping State
@@ -19,7 +19,7 @@ The conversation is volatile memory; `.ratchet/` is disk. Anything a fresh sessi
 ├── review/         # <task-id>-<lens>-r<N>.md — one file per reviewer run: its findings, verbatim + disposition
 ├── LESSONS.md      # project rules earned from retrospectives (see retrospecting)
 ├── MISTAKES.md     # code mistakes that two or more tasks made, with the user's decision on each fix; one file for all repos in a folder (see correct)
-├── CONFIG.md       # project settings the user approved; Standards: which review standards the project follows (see reviewing-the-diff)
+├── CONFIG.md       # project settings the user approved; Standards: which review standards the project follows (see reviewing-the-diff); `Plan: thorough` if the user wants to approve a detailed plan for every feature (see planning-the-work)
 ├── briefs/         # <task-id>-brief.md; a Tier 2 milestone's: <task-id>-m<N>-brief.md
 ├── plans/          # <task-id>-plan.md; a Tier 2 milestone's: <task-id>-m<N>-plan.md
 └── issues/         # #N records — problems found while developing the application and not fixed now (writing-the-issue); README.md pins the status vocabulary, or points at the project's own tracker/corpus
@@ -29,7 +29,7 @@ The conversation is volatile memory; `.ratchet/` is disk. Anything a fresh sessi
 
 Task id: `YYYY-MM-DD-<slug>` (date the task started). Add `.ratchet/` to version control — state that isn't pushed dies with the laptop. (If the user objects, gitignore it and say the durability guarantee is now local-only.)
 
-Blank templates for every file above except `issues/` (`writing-the-issue` owns that record) and `MISTAKES.md` (`correct` owns it) ship with `using-ratchet` (section "When setting up or standardizing Ratchet use these examples").
+Blank templates for every file above except `issues/` (`writing-the-issue` owns that record) and `MISTAKES.md` (`correct` owns it) ship with `using-ratchet` (its `templates/` folder).
 
 ## What goes where — the only rule you need
 
@@ -55,9 +55,9 @@ their row's value current and respect other rows' claims.
 updated: 2026-06-09 15:42
 
 ## Active tasks
-| task-id | owner | tier | phase | step | branch | state file | worklog |
-|---|---|---|---|---|---|---|---|
-| 2026-06-09-oauth-login | alice | 2 | executing | 3/7 | 2026-06-09-oauth-login | .ratchet/state/2026-06-09-oauth-login.md | .ratchet/worklog/2026-06-09-oauth-login.md |
+| task-id | owner | tier | phase | branch | state file | worklog |
+|---|---|---|---|---|---|---|
+| 2026-06-09-oauth-login | alice | 2 | executing | 2026-06-09-oauth-login | .ratchet/state/2026-06-09-oauth-login.md | .ratchet/worklog/2026-06-09-oauth-login.md |
 ```
 
 ### Durable records
@@ -67,7 +67,7 @@ limitation accepted — does not belong in the roster or a state file, both of w
 overwritten. It gets a durable record in `.ratchet/issues/` — or in the project's own tracker or
 corpus when `.ratchet/issues/README.md` points there: **`writing-the-issue`** owns the choice and the format.
 
-## state/<task-id>.md — the per-task snapshot (overwrite at every phase boundary and executed step)
+## state/<task-id>.md — the per-task snapshot (overwrite at every phase boundary and with every working commit)
 
 One file per task, written ONLY by that task's owner:
 
@@ -77,12 +77,18 @@ updated: 2026-06-09 15:42
 owner: alice
 tier: 2
 phase: executing          # sizing|briefing|planning|executing|verifying|landing|retro|done
-step: 3 of 7
 branch: 2026-06-09-oauth-login
 owned paths: src/auth/**, tests/auth/**
 
+## Done
+- login route, callback, session cookie
+
+## Left
+- token refresh
+- logout
+
 ## Next action
-Implement step 4 (token refresh): see plan. Step 3 evidence is in the worklog.
+Build token refresh; Google's refresh endpoint returns 204, not 200 (worklog 15:30).
 
 ## Blocked on
 (nothing | the specific question + who can answer it)
@@ -94,11 +100,13 @@ worklog: .ratchet/worklog/2026-06-09-oauth-login.md
 review:  .ratchet/review/2026-06-09-oauth-login-*.md
 ```
 
-At Tier 0 and 1, the file has no `step:`, `brief:` or `plan:` line.
+At Tier 0 and 1, the file has no `brief:` or `plan:` line; at Tier 0, no Done or Left either.
+
+**Done and Left carry a build through a crash.** Done lists the pieces that are committed and proven, Left the pieces that are not. Save them with the commit, not after it: a piece that is finished on neither list gets built twice, or never.
 
 On a Tier 3 task, `tier:` stays 3 whatever the current milestone's tier, `parent:` points at the parent brief, and `brief:` and `plan:` at the current milestone's files.
 
-"Next action" is the most important line in the system: ONE imperative sentence a stranger could execute. "Continue working" is a violation; "Run step 4 of the plan; note the refresh endpoint returns 204 not 200 (worklog 15:30)" is the standard. A task with no work left does not sit idle-in-place — it LANDS: its row leaves the roster and its state file stays, marked `phase: done` (see `landing-the-change`). An empty roster means nothing is active.
+"Next action" is the most important line in the system: ONE imperative sentence a stranger could execute. "Continue working" is a violation; "Build token refresh; the refresh endpoint returns 204, not 200 (worklog 15:30)" is the standard. A task with no work left does not sit idle-in-place — it LANDS: its row leaves the roster and its state file stays, marked `phase: done` (see `landing-the-change`). An empty roster means nothing is active.
 
 ## Ownership — stay in your lane
 
@@ -115,6 +123,8 @@ parallel work from clobbering — any project's LESSONS.md will reinforce them w
 own past collisions.
 
 ## Backward compatibility
+
+An older roster or state file may count steps (`step: 3 of 7`). Read the count against the plan's steps, and write Done and Left at the next save; an old roster column stays, with `-` in it.
 
 An older `.ratchet/` may hold a single-snapshot `STATE.md` (one `## Current task`, no
 `state/` dir). Treat it as a one-row roster: resume or land that task normally; on the
@@ -137,7 +147,7 @@ worklog file is its permanent record; the roster simply stops listing the task a
 ```markdown
 ## [2026-06-09 15:30] 2026-06-09-oauth-login — surprise
 Google's refresh endpoint returns 204 with empty body, not the 200+JSON the plan
-assumed. Plan step 4 amended (see plan change log).
+assumed. Plan amended (see its change log).
 ```
 
 Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocked`, `done`, `retro`. Keep entries to 1–4 lines; link to files rather than pasting them. **Evidence entries must contain the actual command and a verbatim result summary** — they are what `verifying-done` audits.
@@ -151,7 +161,7 @@ Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocke
 | Task sized | roster row + `state/<task-id>.md`, at every tier; worklog `sizing` (Tier 1: the DoD; Tier 0: no entry yet) |
 | Milestone sized or split | worklog `sizing (M<N>)` or `escalation (M<N>)`; task state file: phase, pointers, next action |
 | Brief approved / plan written | task state file: phase change |
-| Plan step proven | worklog `evidence`; task state file: step tick + next action |
+| Working commit during a build | worklog `evidence`; task state file: Done, Left, next action |
 | Non-obvious choice made | worklog `decision` (one line: what + why) |
 | Reality contradicted an assumption | worklog `surprise` (then `replanning-on-surprise`) |
 | Waiting on the user | task state file `blocked` + worklog `blocked` |
