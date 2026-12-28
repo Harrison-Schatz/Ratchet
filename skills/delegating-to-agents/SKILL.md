@@ -37,7 +37,7 @@ Every dispatch contains, pasted inline (a delegate told to "read the plan" reads
 1. Look at the actual diff (`git diff` / read the files). Changes exist? Within the allowed file set? Untracked strays (`git status --short`) count too — a probe script left behind ships with the next `add -A`.
 2. Run the proving command yourself (the plan step's "Prove it", or the suite). The delegate's pasted output is *its* evidence; the gate needs *yours* — agents misread their own output, run stale commands, or test the wrong thing, without lying once.
 3. Cross-delegate check after parallel work: full suite once (delegates can each pass alone and conflict together), plus skim for overlapping edits.
-4. Only then checkpoint per `executing-with-checkpoints` (commit, evidence line, STATE tick — the evidence line cites YOUR run).
+4. Only then checkpoint per `executing-with-checkpoints` (commit, evidence line, state-file tick — the evidence line cites YOUR run).
 
 Report says DONE but the diff is empty or the proof fails → the task is NOT done. Re-dispatch with the specific gap named, or do it yourself. Never paper over a failed delegation by "fixing it up" silently — the worklog records what happened.
 

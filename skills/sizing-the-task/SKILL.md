@@ -51,7 +51,7 @@ When honestly unsure between two tiers, take the higher one — escalating later
   Done when: <1-3 observable checks, e.g. "requests over 100/min return 429; test proves it">
   Out of scope: <what you are explicitly NOT doing, e.g. "no per-user config, no dashboard">
   ```
-- **Tier 2/3:** same entry format, then update `.ratchet/STATE.md` with the new task id and phase `briefing`.
+- **Tier 2/3:** same entry format, then set phase `briefing` in the task's `.ratchet/state/<task-id>.md` and its roster row in `.ratchet/STATE.md`, creating both for a new task (`keeping-state`).
 
 ## Step 4 — Hand off
 
