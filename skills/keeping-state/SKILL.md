@@ -19,7 +19,7 @@ The conversation is volatile memory; `.ratchet/` is disk. Anything a fresh sessi
 ├── review/         # <task-id>-<lens>-r<N>.md — one file per reviewer run: its findings, verbatim + disposition
 ├── LESSONS.md      # project rules earned from retrospectives (see retrospecting)
 ├── MISTAKES.md     # code mistakes that two or more tasks made, with the user's decision on each fix; one file for all repos in a folder (see correct)
-├── CONFIG.md       # project settings the user approved; Standards: which review standards the project follows (see reviewing-the-diff); `Plan: thorough` if the user wants to approve a detailed plan for every feature (see planning-the-work)
+├── CONFIG.md       # project settings the user approved; Standards: which review standards the project follows (see reviewing-the-diff); `Plan: thorough` if the user chose it (see planning-the-work)
 ├── briefs/         # <task-id>-brief.md; a Tier 2 milestone's: <task-id>-m<N>-brief.md
 ├── plans/          # <task-id>-plan.md; a Tier 2 milestone's: <task-id>-m<N>-plan.md
 └── issues/         # #N records — problems found while developing the application and not fixed now (writing-the-issue); README.md pins the status vocabulary, or points at the project's own tracker/corpus
@@ -102,11 +102,11 @@ review:  .ratchet/review/2026-06-09-oauth-login-*.md
 
 At Tier 0 and 1, the file has no `brief:` or `plan:` line; at Tier 0, no Done or Left either.
 
-**Done and Left carry a build through a crash.** Done lists the pieces that are committed and proven, Left the pieces that are not. Save them with the commit, not after it: a piece that is finished on neither list gets built twice, or never.
+**Done** lists the pieces that are committed and proven, **Left** the rest. Save both with the commit, not after it. In a Tier 3 task they are the current milestone's.
 
 On a Tier 3 task, `tier:` stays 3 whatever the current milestone's tier, `parent:` points at the parent brief, and `brief:` and `plan:` at the current milestone's files.
 
-"Next action" is the most important line in the system: ONE imperative sentence a stranger could execute. "Continue working" is a violation; "Build token refresh; the refresh endpoint returns 204, not 200 (worklog 15:30)" is the standard. A task with no work left does not sit idle-in-place — it LANDS: its row leaves the roster and its state file stays, marked `phase: done` (see `landing-the-change`). An empty roster means nothing is active.
+"Next action" is the most important line in the system: ONE imperative sentence a stranger could execute. "Continue working" is a violation; the one in the example above is the standard. A task with no work left does not sit idle-in-place — it LANDS: its row leaves the roster and its state file stays, marked `phase: done` (see `landing-the-change`). An empty roster means nothing is active.
 
 ## Ownership — stay in your lane
 
@@ -124,7 +124,7 @@ own past collisions.
 
 ## Backward compatibility
 
-An older roster or state file may count steps (`step: 3 of 7`). Read the count against the plan's steps, and write Done and Left at the next save; an old roster column stays, with `-` in it.
+An older roster or state file may count steps (`step: 3 of 7`). `3 of 7` means that the plan's first three steps are finished, `0 of 7` that the build has not begun (`planning-the-work` Step 1). Write Done and Left at the next save; an old roster column stays, with `-` in it.
 
 An older `.ratchet/` may hold a single-snapshot `STATE.md` (one `## Current task`, no
 `state/` dir). Treat it as a one-row roster: resume or land that task normally; on the
@@ -160,7 +160,8 @@ Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocke
 |---|---|
 | Task sized | roster row + `state/<task-id>.md`, at every tier; worklog `sizing` (Tier 1: the DoD; Tier 0: no entry yet) |
 | Milestone sized or split | worklog `sizing (M<N>)` or `escalation (M<N>)`; task state file: phase, pointers, next action |
-| Brief approved / plan written | task state file: phase change |
+| Brief approved / plan written | task state file + roster row: phase change |
+| Build started | the same, plus Left, next action and the plan's path |
 | Working commit during a build | worklog `evidence`; task state file: Done, Left, next action |
 | Non-obvious choice made | worklog `decision` (one line: what + why) |
 | Reality contradicted an assumption | worklog `surprise` (then `replanning-on-surprise`) |

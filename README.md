@@ -23,7 +23,7 @@ ORIENT → SIZE → BUILD (tier-scaled) → VERIFY → RECORD
 
 A **typo fix** costs ~30 seconds of sizing, one fresh verification command, and a commit. No questions, no design doc, no ceremony.
 
-A **new feature touching auth** is forced to Tier 2: a confirmed brief with observable acceptance checks, a short plan (or a detailed one that you approve first, if you prefer), a build that saves its state with every working commit, an independent review (with a second reviewer pass on the auth files), an evidence-gated "done," and a retrospective that writes lessons the next session will load.
+A **new feature touching auth** is forced to Tier 2: a confirmed brief with observable acceptance checks, a short plan, a build that saves its state with every working commit, an independent review (with a second reviewer pass on the auth files), an evidence-gated "done," and a retrospective that writes lessons the next session will load.
 
 The difference between those two paths is decided by **rules, not vibes** — and a "small" task that reveals itself to be large escalates mid-flight for the cost of one log entry.
 

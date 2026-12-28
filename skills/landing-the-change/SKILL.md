@@ -41,7 +41,7 @@ As each returns, **verify its edits like the gate** (`delegating-to-agents` Step
 
 **Common path (PR):**
 ```
-git push -u origin <task-id>
+git push -u origin <branch>
 gh pr create --title "<imperative summary>" --body "<goal + acceptance checks demonstrated + evidence summary + anything declared out of scope>"
 ```
 The PR body is mostly written already — lift it from the brief and the gate's evidence entry. Tier 2+: link the brief/plan paths in the body.
@@ -62,7 +62,7 @@ Whatever lands: never force-push shared branches; never delete work without the 
 ## Step 3 — Close the record
 
 1. Worklog `done` entry (in the task's `.ratchet/worklog/<task-id>.md`): task id, what landed (merge SHA / PR URL), evidence pointer.
-2. Remove this task's row from the roster (STATE.md). Its `.ratchet/state/<task-id>.md` stays where it is, like every file under `.ratchet/` (`keeping-state`): set `phase: done` with the merge SHA or PR URL (a Tier 0 direct commit names none: `keeping-state`), and "Next action", "Blocked on" and "owned paths" to `none`. The `done` entry from step 1 is the permanent landing record, so the roster needs no holding area for it. Do NOT flip a global idle while other tasks are active; only THIS task closes. **A landed milestone closes only itself:** head its entry `done (M<N>)`, and with others left in the parent brief's list, keep the row and the state file, drop the landed milestone's brief and plan from its pointers, and set phase `sizing` and "Next action" to "Size M<N> with `sizing-the-task`" for the next one in the list. With none left, the task passes the T3 gate in `verifying-done` before its row goes.
+2. Remove this task's row from the roster (STATE.md). Its `.ratchet/state/<task-id>.md` stays where it is, like every file under `.ratchet/` (`keeping-state`): set `phase: done` with the merge SHA or PR URL (a Tier 0 direct commit names none: `keeping-state`), and "Next action", "Blocked on" and "owned paths" to `none`. The `done` entry from step 1 is the permanent landing record, so the roster needs no holding area for it. Do NOT flip a global idle while other tasks are active; only THIS task closes. **A landed milestone closes only itself:** head its entry `done (M<N>)`, and with others left in the parent brief's list, keep the row and the state file, drop the landed milestone's brief and plan from its pointers, empty Done and Left, and set phase `sizing` and "Next action" to "Size M<N> with `sizing-the-task`" for the next one in the list. With none left, the task passes the T3 gate in `verifying-done` before its row goes.
 3. Uncommitted strays in the tree that aren't yours → leave them, mention them; yours → they should not exist (the scope check would have caught them — if one appears now, resolve it before closing).
 
 ## Step 4 — Finalize the retro

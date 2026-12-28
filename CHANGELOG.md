@@ -5,7 +5,7 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 ## 0.11.0 — 2026-12-28
 
 ### Added
-- You can now ask for a thorough plan, with every step written out, and the agent waits for your approval before it builds. To get one for every feature, put `Plan: thorough` in `.ratchet/CONFIG.md`. (#21)
+- You can now ask for a thorough plan, with every step written out, and the agent waits for your approval before it builds. If the plan has to change later, it asks you again. To get one for every feature, put `Plan: thorough` in `.ratchet/CONFIG.md`. (#21)
 
 ### Changed
 - The plan for a feature is now about a page: the approach, the risks, and how each acceptance check will be proven. Before, the agent wrote out every step in advance. (#21)
@@ -14,7 +14,7 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 - `using-ratchet`, the skill that every session loads first, is about half as long. (#21)
 
 ### Removed
-- The skill `executing-with-checkpoints` is gone, so an agent no longer has to follow a fixed loop for each step of a build. The rules that still matter are now in `planning-the-work`: work on a branch, record the state of the tests first, do not stop to ask whether to continue, and go to the review at the end. (#21)
+- The skill `executing-with-checkpoints` is gone, so an agent no longer has to follow a fixed loop for each step of a build. The rules that still matter are now in `planning-the-work`. (#21)
 
 ## 0.10.0 — 2026-12-28
 

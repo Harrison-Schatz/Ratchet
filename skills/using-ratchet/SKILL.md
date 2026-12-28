@@ -27,14 +27,14 @@ Read `.ratchet/STATE.md` (the active tasks) and `.ratchet/LESSONS.md` (this proj
 | Review feedback | `reviewing-the-diff`, Motion B |
 | A question that changes nothing | Answer it |
 
-Size before you ask a clarifying question: the tier says whether you need one. Sizing is never skipped. For a typo it takes under a minute, and its answer is "just do it".
+Size before you ask a clarifying question, and even for a typo: it takes under a minute.
 
 ## 3. Follow the tier
 
-- **Tier 0 (patch):** make the change → `verifying-done` → changelog entry (`writing-the-changelog`) and the task's close (`keeping-state`) in the same commit. A Tier 0 milestone closes with `landing-the-change` Step 3 instead.
+- **Tier 0 (patch):** make the change → `verifying-done` → changelog entry (`writing-the-changelog`) and the task's close (`keeping-state`) in the same commit.
 - **Tier 1 (task):** Definition of Done in the worklog → build as `testing-by-default` says → `verifying-done` → `landing-the-change`.
 - **Tier 2 (feature):** `writing-the-brief` → `planning-the-work` (plan and build) → `reviewing-the-diff` → `verifying-done` → `landing-the-change` → `retrospecting`.
-- **Tier 3 (project):** `writing-the-brief` with a milestone list → each milestone sized, run at its own tier, and closed with `landing-the-change` Step 3.
+- **Tier 3 (project):** `writing-the-brief` with a milestone list → each milestone sized, run at its own tier, and closed with `landing-the-change` Step 3, at Tier 0 too.
 
 ## At any point
 
@@ -44,13 +44,14 @@ Size before you ask a clarifying question: the tier says whether you need one. S
 - A design choice needs something to look at or try → `prototyping-to-decide`
 - A problem will not be fixed now → `writing-the-issue`
 - Work splits across agents → `delegating-to-agents`
+- "Update the docs" → `syncing-the-docs`; "what shipped?", release notes → `writing-the-changelog`
 
 Only the user starts `correct` (`/ratchet:correct`). When a mistake comes back after its lesson, tell the user that it exists: it finds the code mistakes that two or more tasks made.
 
 ## Three rules, at every tier
 
 1. **No claim of "done" without evidence** in the task's worklog, from `verifying-done`.
-2. **The task's state file is current** at every phase change and with every working commit, so that a new session can go on from disk alone.
+2. **The task's state file is current** at every phase change and with every working commit, and its roster row at every phase change. A new session must be able to go on from disk alone.
 3. **Past Tier 0, never work on the default branch.** Branch first.
 
 Blank `.ratchet/` files are in this skill's `templates/`; each one names the skill that owns its format.

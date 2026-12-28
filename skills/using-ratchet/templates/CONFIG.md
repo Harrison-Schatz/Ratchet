@@ -3,7 +3,7 @@
      Delete this comment when you copy. -->
 # Ratchet config
 
-Plan: <short | thorough>   <!-- optional; no line means short. thorough: a detailed plan, and the build waits until the user approves it -->
+<!-- optional line, only if the user chose it: Plan: thorough -->
 
 ## Standards
 | standard | lens | status | decided | reason |

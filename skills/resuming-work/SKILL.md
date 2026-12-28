@@ -13,7 +13,7 @@ A fresh session knows nothing. The previous session wrote everything needed to d
 
 First identify WHICH task you're resuming: the user names it, you own a row in the
 roster, or there's exactly one active row. Then, in order:
-1. `.ratchet/STATE.md` (roster) → find your task's row, then read `.ratchet/state/<task-id>.md` — phase, step, next action, blockers, owned paths.
+1. `.ratchet/STATE.md` (roster) → find your task's row, then read `.ratchet/state/<task-id>.md` — phase, Done, Left, next action, blockers, owned paths.
 2. `.ratchet/LESSONS.md` — rules that bind you this session.
 3. That task's brief and plan, and its parent brief if it has one (pointers in its state file), including the plan's **change log**.
 4. The task's worklog file `.ratchet/worklog/<task-id>.md` — decisions and surprises are context the plan alone won't give you.
@@ -32,7 +32,7 @@ git log --oneline -10       # do the commits match what the state file lists as 
 | Finding | Meaning | Action |
 |---|---|---|
 | Repo matches the state file exactly | the session died right after a save | continue from "Next action" |
-| Work exists beyond what the state file lists as done (uncommitted changes, extra commits) | died after working, before saving | Read the diff. If you can prove the piece, finish it: commit, evidence, state file. If it is half-broken, go back to the last working commit instead of guessing what was meant; the brief and the plan are enough to build it again. |
+| Work exists beyond what the state file lists as done (uncommitted changes, extra commits) | died after working, before saving | Read the diff. If you can prove the piece, finish it: commit, evidence, state file. If it is half-built, stash it (never throw it away) and build the piece again from the last working commit, instead of guessing what was meant. |
 | The state file claims more than the repo shows | recorded optimistically, or wrong branch | trust the repo; correct the state file; log a `decision` entry noting the correction |
 | Tests now fail that the last evidence entry showed passing | environment drift or unrecorded change | `debugging-to-root-cause` before any new work |
 
@@ -63,5 +63,5 @@ git log --oneline -10       # do the commits match what the state file lists as 
 | Thought | Reality |
 |---|---|
 | "I can infer where things stand from the code" | The code shows *what*; the worklog shows *why* and *what was rejected*. Skipping it re-makes settled decisions, wrongly. |
-| "The state file says step 5, so step 5" | It's a claim by a dead session. Verify against git and tests first — two minutes. |
+| "The state file says the parser is done, so it is done" | It's a claim by a dead session. Verify against git and tests first — two minutes. |
 | "I'd rather start fresh, it's cleaner" | Restarting discards verified, committed progress. The ratchet only works if clicks hold. |

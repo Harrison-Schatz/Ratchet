@@ -68,7 +68,7 @@ For **Tier 3**, add a `## Milestones` section: the parts that each ship alone, o
 
 ## Step 5 — Confirm
 
-Show the user the brief (inline summary plus file path). Ask for approval or edits. **This is a blocking gate for Tier 2/3** — the one place Ratchet always waits, because intent is the one thing you cannot verify from the repo.
+Show the user the brief (inline summary plus file path). Ask for approval or edits. **This is a blocking gate for Tier 2/3** — the one place where Ratchet waits on every such task, because intent is the one thing you cannot verify from the repo.
 
 A **standing approval** ("I approve all briefs from here on") skips the wait, never the writing: record it under the brief's title (`status: APPROVED <date> by standing approval, given <where>`), show the brief, and continue. It covers a changed milestone list, never doing less than a parent check asks.
 

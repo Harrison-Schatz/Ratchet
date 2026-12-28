@@ -16,10 +16,4 @@ Brief: .ratchet/briefs/<task-id>-brief.md
 ## Change log
 <empty at first; replanning-on-surprise adds to it>
 
-<!-- Thorough plan only: add `status: APPROVED <YYYY-MM-DD> by <who>` under the title, and before the change log a "## Steps" section, one block per step:
-### Step <n>: <the result that exists when the step is done>
-- Files: `<path>` (<create | modify>)
-- Approach: <2-4 sentences, no finished code>
-- Test: <test-first | characterize-first | spike-then-stabilize, per testing-by-default>
-- Prove it: <command and the result that counts as pass>
--->
+<!-- Thorough plan: also add the status line and the Steps section that planning-the-work > Step 2 describes. -->

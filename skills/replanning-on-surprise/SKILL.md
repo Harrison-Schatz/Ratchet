@@ -30,27 +30,29 @@ Writing it BEFORE choosing a response keeps the response honest — surprises na
 | The brief's assumptions or an acceptance check (the feature can't work as specified; "what they asked for" ≠ "what's possible"), or the user changed what they want | **Intent-level** | Back to the user — this is not yours to decide |
 | The tier itself (risk surface appeared; scope doubled) | **Sizing** | `sizing-the-task` re-size, then continue here at the new tier |
 
-Second surprise on the same task = automatic sizing trigger regardless of class (`sizing-the-task`).
+Second surprise on the same task = automatic sizing trigger regardless of class (`sizing-the-task`). A user who changes direction counts only when it adds work.
 
 ## Step 3 — Amend, with the change on the record
 
-**Local:** append one line to the plan's `## Change log`: date, what changed, why. If the plan's text is now wrong, correct it. Go on building.
+**The user approved this plan** (`status: APPROVED` under its title) → any change except a Local one needs their approval again: replace that line with `status: CHANGED <date>, waiting for approval`, set phase `planning`, show the changed part, and wait.
+
+**Local:** append one line to the plan's `## Change log`: date, what changed, why. If the plan's text is now wrong, correct it.
 
 **Structural:**
 1. Strike through what is dead in the plan (`~~cursor sync~~ — see change log`), never delete (the audit trail is the point).
 2. Salvage audit: which finished pieces survive the new approach? Committed work that's now wrong gets reverted deliberately, with a change-log line — not left to rot misleadingly in the tree.
-3. Write the new approach into the plan, in the form it has (`planning-the-work` Step 2), and check that every acceptance check still has its proof. The user approved this plan → show them the changed part and wait again.
+3. Write the new approach into the plan, in the form it has (`planning-the-work` Step 2), and check that every acceptance check still has its proof.
 4. Change-log entry summarizing old approach → new approach → why.
-5. Update the task's state file: Done, Left, "Next action". Go on building.
+5. Update the task's state file: Done, Left, "Next action".
 
 **Intent-level:**
 1. Write the question under "Blocked on" in the task's state file (or proceed on the assumption, only if the brief pre-authorized it in `## Assumed without confirmation`).
-2. The user already gave the new direction → that is the answer: amend the brief with it, show them the changed lines, and ask only about what is still unclear. Otherwise present to the user: what was assumed, what was found (evidence), 2–3 viable responses with costs, your recommendation. Their answer amends the BRIEF (goal/checks/scope), then cascade: re-validate the plan against the amended brief.
+2. The user already gave the new direction → that is the answer: amend the brief with it (at Tier 1, the Definition of Done), show them the changed lines, and ask only about what is still unclear. Otherwise present to the user: what was assumed, what was found (evidence), 2–3 viable responses with costs, your recommendation. Their answer amends the BRIEF (goal/checks/scope), then cascade: re-validate the plan against the amended brief.
 3. No user available + no pre-authorization → stop work; an answered question later costs minutes, a wrong guess costs the feature.
 
 ## Step 4 — Resume at the right altitude
 
-Go back to `planning-the-work` Step 3 (local/structural) or `writing-the-brief` (intent-level). The surprise is handled when the plan again describes the work — not when the workaround works.
+Go back to the build: `planning-the-work` Step 3, or at Tier 1 `testing-by-default`. The brief was amended here, so `writing-the-brief` runs again only when the goal itself is a new one. The surprise is handled when the plan again describes the work — not when the workaround works.
 
 ## What this skill is NOT for
 
