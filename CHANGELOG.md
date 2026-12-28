@@ -5,7 +5,7 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 ## 0.11.0 — 2026-12-28
 
 ### Added
-- You can now ask for a thorough plan, with every step written out, and the agent waits for your approval before it builds. If the plan has to change later, it asks you again. To get one for every feature, put `Plan: thorough` in `.ratchet/CONFIG.md`. (#21)
+- You can now ask for a thorough plan, with every step written out, and the agent waits for your approval before it builds. If the approach or the goal changes later, it asks you again; a small change to how one piece is built is only noted in the plan. To get one for every feature, put `Plan: thorough` in `.ratchet/CONFIG.md`. (#21)
 
 ### Changed
 - The plan for a feature is now about a page: the approach, the risks, and how each acceptance check will be proven. Before, the agent wrote out every step in advance. (#21)
