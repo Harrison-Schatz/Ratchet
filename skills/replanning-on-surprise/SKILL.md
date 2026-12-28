@@ -46,7 +46,7 @@ Second surprise on the same task = automatic sizing trigger regardless of class 
 
 **Intent-level:**
 1. Write the question under "Blocked on" in the task's state file (or proceed on the assumption, only if the brief pre-authorized it in `## Assumed without confirmation`).
-2. The user already gave the new direction → that is the answer: amend the brief with it (at Tier 1, the Definition of Done), show them the changed lines, and ask only about what is still unclear. Otherwise present to the user: what was assumed, what was found (evidence), 2–3 viable responses with costs, your recommendation. Their answer amends the BRIEF (goal/checks/scope), then cascade: re-validate the plan against the amended brief.
+2. The user already gave the new direction → that is the answer: amend the brief with it (at Tier 1, the Definition of Done), show them the changed lines, and ask only about what is still unclear. Otherwise present to the user: what was assumed, what was found (evidence), 2–3 viable responses with costs, your recommendation. Their answer amends the BRIEF (goal/checks/scope), then cascade: re-validate the plan against the amended brief, and do the salvage audit above for work that is already committed.
 3. No user available + no pre-authorization → stop work; an answered question later costs minutes, a wrong guess costs the feature.
 
 ## Step 4 — Resume at the right altitude

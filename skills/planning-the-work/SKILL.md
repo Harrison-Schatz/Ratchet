@@ -11,7 +11,7 @@ The brief says what and why. The plan says how, in as few lines as the work need
 
 ## Step 1 — Set up, once per task or milestone
 
-1. **Branch.** Not on the task's branch yet → `git switch -c <task-id>` (a milestone: `<task-id>-m<N>`), or the isolation that the project or the harness has. Then read the branch name in `git status -sb`: a failed switch leaves you on the default branch. Write the name in the state file and the roster row.
+1. **Branch.** Not on the task's branch yet → `git switch -c <task-id>` (a milestone: `<task-id>-m<N>`) from the up-to-date default branch, or the isolation that the project or the harness has. Then read the branch name in `git status -sb`: a failed switch leaves you on the default branch. Write the name in the state file and the roster row.
 2. **Baseline.** Run the test suite and log the result; `verifying-done` compares against it. Tests already failing → log which ones, and ask the user whether to fix them first, unless LESSONS.md answers it. No test suite → log `baseline: no test infrastructure`; a minimal test runner is the first piece of the build.
 3. **Untested code** that you will change → `characterizing-legacy-code` comes before the change.
 
