@@ -100,6 +100,7 @@ Load **`using-ratchet`** first — it routes every request and makes the rest pr
 | [`writing-the-brief`](skills/writing-the-brief/SKILL.md) | building the wrong thing |
 | [`planning-the-work`](skills/planning-the-work/SKILL.md) | executor ambiguity; drift |
 | [`executing-with-checkpoints`](skills/executing-with-checkpoints/SKILL.md) | context loss; silent improvisation |
+| [`reviewing-the-diff`](skills/reviewing-the-diff/SKILL.md) | scope creep; late intent misses |
 | [`verifying-done`](skills/verifying-done/SKILL.md) | completion theater; scope creep at the exit |
 | [`landing-the-change`](skills/landing-the-change/SKILL.md) | work declared done but never integrated |
 | [`retrospecting`](skills/retrospecting/SKILL.md) | repeating project-specific mistakes |
@@ -113,7 +114,6 @@ Load **`using-ratchet`** first — it routes every request and makes the rest pr
 | [`characterizing-legacy-code`](skills/characterizing-legacy-code/SKILL.md) / [`finding-seams`](skills/finding-seams/SKILL.md) | breaking legacy code |
 | [`debugging-to-root-cause`](skills/debugging-to-root-cause/SKILL.md) | confident wrong fixes |
 | [`delegating-to-agents`](skills/delegating-to-agents/SKILL.md) | subagent completion theater |
-| [`reviewing-the-diff`](skills/reviewing-the-diff/SKILL.md) | scope creep; late intent misses |
 | [`fresh-eyes-review`](skills/fresh-eyes-review/SKILL.md) | the author reviewing their own reasoning; intent misses; the “is it right” lens |
 | [`ponytail-review`](skills/ponytail-review/SKILL.md) | over-engineering — scope creep at the code level; the delete-list lens |
 | [`no-comments-review`](skills/no-comments-review/SKILL.md) | constraints held by prose — comments as unenforced rules, suppressions nobody can expire; the “what does it claim” lens |

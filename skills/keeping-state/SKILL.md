@@ -94,7 +94,7 @@ worklog: .ratchet/worklog/2026-06-09-oauth-login.md
 review:  .ratchet/review/2026-06-09-oauth-login-*.md
 ```
 
-At Tier 0 and 1, the phase is `executing` from the claim to the gate, and the file has no `step:`, `brief:` or `plan:` line.
+At Tier 0 and 1, the file has no `step:`, `brief:` or `plan:` line.
 
 On a Tier 3 task, `tier:` stays 3 whatever the current milestone's tier, `parent:` points at the parent brief, and `brief:` and `plan:` at the current milestone's files.
 
@@ -158,7 +158,7 @@ Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocke
 | Finding triaged | its `→ disposition:` line in the review record that holds it, `review/<task-id>-<lens>-r<N>.md` (mechanics: `reviewing-the-diff`) |
 | Gate passed, change landed | worklog `done`; row leaves roster; task state file: phase `done`, and it stays. A milestone: `landing-the-change` Step 3 |
 
-Tier 0 writes three things: the claim before the edit (roster row + state file), one `done` line with its evidence in `worklog/<task-id>.md`, and the close (row off the roster, state file `phase: done`). A Tier 0 milestone also gets its sizing entry, its state file updates and `landing-the-change` Step 3. A Tier 0 change that lands through a PR also gets the record of its text reading, if one runs (`landing-the-change` Step 2). No `.ratchet/` yet → the first task creates it, whatever its tier.
+Tier 0 writes only the first and last rows above; its one worklog entry is the `done` line, with its evidence. When it lands as a direct commit, the close rides in that same commit, so no file names the SHA. A Tier 0 milestone also gets its sizing entry and state file updates, and `landing-the-change` Step 3 replaces the close: the Tier 3 task stays open. A Tier 0 change that lands through a PR also gets the record of its text reading, if one runs (`landing-the-change` Step 2).
 
 ## Rationalization check
 

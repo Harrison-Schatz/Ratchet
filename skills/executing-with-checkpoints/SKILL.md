@@ -46,7 +46,7 @@ Steps marked parallel-safe in the plan may be dispatched via `delegating-to-agen
 ## Finish
 
 When the last step's checkpoint is written:
-1. Invoke `reviewing-the-diff`. The phase stays `executing` until its Critical and Important findings are resolved, so a session that resumes here still finds the review owed.
+1. Set the state file's "Next action" to "Run `reviewing-the-diff`", then invoke it. The phase stays `executing` until the review is finished.
 2. Update the task's state file and roster row: phase `verifying`.
 3. Invoke `verifying-done` (T2 gate: full suite, acceptance checks, scope diff), then `landing-the-change`. Do not announce completion before those gates — the words "done", "complete", "working" are owned by `verifying-done`.
 
