@@ -7,6 +7,7 @@ import string
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 import uuid
 from pathlib import Path
@@ -135,6 +136,22 @@ class TheText(Case):
             file.write('{"type": "assistant", "message": {"content": [{"ty')
         self.assertIn("Name the bird", self.save())
 
+    def test_nothing_is_lost_when_one_part_is_odd(self):
+        self.session(entry("user", "Name the bird"))
+        with open(self.project / f"{ID}.jsonl", "a", encoding="utf-8") as file:
+            file.write('{"type": "user", "message": {"content": "half a li\n')
+            file.write(json.dumps(entry("user", [text("before"), picture("abc"), text("after")])) + "\n")
+            file.write(json.dumps({**entry("user", "An odd time"), "timestamp": "yesterday"}) + "\n")
+            file.write(json.dumps(entry("user", "Half an emoji \ud83d")) + "\n")
+        saved = self.save()
+        for words in ("half a li", "before\n[a screenshot that cannot be read]\nafter", "[yesterday] USER\nAn odd time", "Half an emoji \\ud83d"):
+            self.assertIn(words, saved)
+
+    def test_a_call_without_input_and_a_result_without_output_are_there(self):
+        saved = self.save(entry("assistant", [call(1, "TaskList")]), entry("user", [result(1, "")]))
+        self.assertIn("] CALL TaskList\n(no input)", saved)
+        self.assertIn("] RESULT TaskList\n(no output)", saved)
+
 
 class ThePicturesAndTheHelpers(Case):
     def test_each_picture_is_a_file_and_the_text_links_it(self):
@@ -156,6 +173,11 @@ class ThePicturesAndTheHelpers(Case):
         helper = (self.folder / "helpers" / "agent-a11aa972f43a0d31b.md").read_text("utf-8")
         self.assertIn("Count the red birds", helper)
         self.assertTrue((self.folder / "helpers" / re.search(r"\((\.\./images/.+?)\)", helper)[1]).is_file())
+
+    def test_a_picture_after_a_word_like_password_keeps_its_link(self):
+        for words in ("It asks for a password", "Here is the secret:", "I typed the API key"):
+            with self.subTest(words):
+                self.assertIn(f"{words}\n![screenshot](images/", self.save(entry("user", [text(words), picture()])))
 
 
 class WhenItRuns(Case):
@@ -182,6 +204,11 @@ class WhenItRuns(Case):
         self.session(entry("user", "Go"), *[entry("assistant", [call(n, "Bash", command="ls")]) for n in range(5)])
         self.assert_not_saved(self.run_script(str(self.ratchet)), "no results")
 
+    def test_a_helper_in_a_format_that_it_does_not_know_is_not_saved(self):
+        self.session(entry("user", "Go"))
+        self.session(*[{"kind": "a new format"}] * 5, name=f"{ID}/subagents/agent-a1.jsonl")
+        self.assert_not_saved(self.run_script(str(self.ratchet)), "no messages")
+
     def test_a_folder_that_it_cannot_write_is_not_saved(self):
         self.session(entry("user", "Go"))
         (self.ratchet / "sessions").write_text("a file in the way")
@@ -205,8 +232,16 @@ def person():
     return word + pick.choice(["", "!", "-", "#"]) + str(pick.randint(100, 9999)) + pick.choice(["", "!", "$", "?"])
 
 
-def strong():
-    return chars(pick.randint(14, 22), LETTERS + "!#%^*-_")
+def strong(symbols="!#%^*-_"):
+    return chars(pick.randint(14, 22), LETTERS + symbols)
+
+
+def every_symbol():
+    return strong(string.punctuation)
+
+
+def no_quote():
+    return strong("!#$%^&*-_=+;<>@,.?|()[]{}~")
 
 
 def base_64(count):
@@ -236,11 +271,47 @@ WITH_A_LABEL = {
     "cookie": (lambda: chars(43, LETTERS + "-_"), "Set-Cookie: session={v}; Path=/; HttpOnly"),
     "sentence": (person, "The admin password is {v} and it works on the test server."),
     "XML": (strong, "<Password>{v}</Password>"),
+    "env file, every symbol": (every_symbol, "DB_PASSWORD={v}"),
+    "env file, PASS": (every_symbol, "SMTP_PASS={v}"),
+    "env file, as grep shows it": (every_symbol, ".env:12:DB_PASSWORD={v}"),
+    "JSON, pass": (no_quote, '{{"user": "svc", "pass": "{v}"}}'),
+    "JSON, a quote inside": (person, '{{"password": "Kd9\\\\"{v}"}}'),
+    "JSON, name and value": (no_quote, '{{"name": "DB_PASSWORD", "value": "{v}"}}'),
+    "YAML, name and value": (person, "- name: DB_PASSWORD\n  value: {v}"),
+    "YAML, block": (person, "password: |\n  {v}"),
+    "Terraform": (no_quote, 'variable "db_password" {{\n  type = string\n  default = "{v}"\n}}'),
+    "command option, any symbol": (no_quote, "mytool login --password {v} --quiet"),
+    "command option, short": (person, "mytool login --pass {v}"),
+    "mysql": (person, "mysql -u root -p{v} ops"),
+    "sqlcmd": (person, "sqlcmd -S sql01 -U svc -P {v} -Q 'select 1'"),
+    "docker login": (person, "docker login -u svc -p {v} registry.example.invalid"),
+    "curl --user": (person, "curl --user svc:{v} https://example.invalid"),
+    "PowerShell, secure string": (no_quote, "$p = ConvertTo-SecureString '{v}' -AsPlainText -Force"),
+    "PowerShell, set in the environment": (no_quote, "[Environment]::SetEnvironmentVariable('DB_PASSWORD', '{v}', 'User')"),
+    "Python, default": (no_quote, "os.environ.get('DB_PASSWORD', '{v}')"),
+    "Python, with a type": (no_quote, 'password: str = "{v}"'),
+    "Python, bytes": (no_quote, 'SECRET_KEY = b"{v}"'),
+    "Python, compared": (no_quote, 'assert password == "{v}"'),
+    "Python, login pair": (no_quote, "requests.get(url, auth=('svc', '{v}'))"),
+    "browser, typed": (person, "element: Password field\nref: e12\ntext: {v}"),
+    "browser, form": (no_quote, '{{"name": "Password", "type": "textbox", "ref": "e5", "value": "{v}"}}'),
+    "browser, code": (no_quote, "page.getByRole('textbox', {{ name: 'Password' }}).fill('{v}')"),
+    "database URL, @ inside": (lambda: f"{person()}@{person()}", "postgresql://app:{v}@db.internal:5432/app"),
+    "Markdown, bold": (person, "**Password:** {v}"),
+    "Markdown, table row": (person, "| Password | {v} |"),
+    "question and answer": (person, '"What is the test password?"="{v}"'),
+    "sentence, for whom": (person, "the password for svc is now: {v}"),
 }
 KNOWN_FORMAT = {
     "Atlassian": (lambda: "ATATT3x" + chars(180, LETTERS + "-_") + "=" + chars(8, "0123456789ABCDEF"), "{v}"),
     "GitHub": (lambda: "ghp_" + chars(36), "{v}"),
     "Anthropic": (lambda: "sk-ant-api03-" + chars(90, LETTERS + "-_"), "{v}"),
+    "Hugging Face": (lambda: "hf_" + chars(34, string.ascii_letters), "{v}"),
+    "GitLab": (lambda: "glpat-" + chars(20), "{v}"),
+    "Stripe": (lambda: "sk_live_" + chars(24), "{v}"),
+    "ClickUp": (lambda: "pk_" + chars(8, string.digits) + "_" + chars(32, string.ascii_uppercase + string.digits), "{v}"),
+    "HubSpot": (lambda: f"pat-na1-{uuid.UUID(int=pick.getrandbits(128))}", "{v}"),
+    "Azure DevOps": (lambda: chars(52, string.ascii_lowercase + "234567"), "{v}"),
     "private key": (lambda: base_64(300), "-----BEGIN PRIVATE KEY-----\n{v}\n-----END PRIVATE KEY-----"),
 }
 LONG_AND_RANDOM = {
@@ -288,9 +359,32 @@ class TheMask(Case):
     def test_what_a_reader_needs_stays(self):
         for words in ("142 passed, 0 failed in 12.31s", "commit 9ff5c9c on main", "The password field is empty", "the token expires after 3600 seconds",
                       "app/features/health/test_token_expiry.py:31", "session: the first one of the day", "2026-06-09-oauth-login",
-                      "def test_password_is_required(client):", "password reset works", "key findings: 3"):
+                      "def test_password_is_required(client):", "password reset works", "key findings: 3",
+                      "test_password_reset: FAILED", "test_password_reset PASSED", "key: 9ff5c9c1ab", "session 01e92ca6",
+                      "docker run --user 1000:1000 app", "http://localhost:5173/@vite/client", "grep -rE 'password|api_key2' src",
+                      "docker run -v \"$(pwd -W)\":/app app", "the line -----BEGIN PRIVATE KEY----- starts a key", "sku_k5ph2024 is red",
+                      "proxy_pass http://127.0.0.1:8083;", "OAUTH2_PROXY_COOKIE_NAME: _shop_oauth2", 'SECRET_HEADER = "X-Shop-Proxy"'):
             with self.subTest(words):
                 self.assertEqual(save_session.mask_rest(*save_session.mask_labelled(words)), words)
+
+    def test_ids_of_sessions_and_helpers_stay(self):
+        other = "9f8e7d6c-1234-4abc-9def-0123456789ab"
+        self.session(entry("user", "Earlier"), name=f"{other}.jsonl")
+        words = f"runs: sessions/2026-06-09-{ID}, 16:58\nsessions: {other}, {ID}\nsession={other}"
+        self.assertIn(words, self.save(entry("user", words)))
+
+    def test_a_name_in_the_code_is_not_hidden_everywhere(self):
+        saved = self.save(entry("user", "test_password_v2=test_login_2"), entry("user", "later test_login_2 failed"))
+        self.assertIn("later test_login_2 failed", saved)
+
+    def test_a_secret_inside_a_longer_one_does_not_show_the_rest(self):
+        saved = self.save(entry("user", "API_KEY=a8Kq2LzP9x"), entry("user", "then a8Kq2LzP9xWm4Tq1Zr5Vb came"))
+        self.assertNotIn("Wm4Tq1Zr5Vb", saved)
+
+    def test_a_very_long_line_does_not_stop_it(self):
+        start = time.monotonic()
+        self.save(entry("user", "-" * 100_000 + "\n" + "password" * 5_000 + "\n" + '"' * 100_000))
+        self.assertLess(time.monotonic() - start, 20)
 
 
 if __name__ == "__main__":
