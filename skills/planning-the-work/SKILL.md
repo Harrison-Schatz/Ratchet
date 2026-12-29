@@ -47,7 +47,7 @@ A design decision that the brief left open → back to `writing-the-brief`. More
 
 **Start:** set phase `executing` in the state file and the roster row, and write Left and Next action in the state file. Test as `testing-by-default` says. Work that splits into independent parts → `delegating-to-agents`.
 
-- **Commit each piece as soon as it works, and save with it:** the evidence in the worklog, and Done, Left and Next action in the state file (`keeping-state`). Keep pieces small: a crash costs what is not committed.
+- **Commit each piece as soon as it works, and save with it:** the evidence in the worklog (with the short log, the session copy instead: `keeping-state`), and Done, Left and Next action in the state file (`keeping-state`). Keep pieces small: a crash costs what is not committed.
 - **Keep going.** Do not ask whether to continue. Stop only when:
   - only the user can answer → write the question under "Blocked on", ask, stop;
   - the brief or the plan turns out wrong, or the user changes direction → `replanning-on-surprise`;

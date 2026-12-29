@@ -37,7 +37,7 @@ KNOWN_FORMAT = re.compile(
     r"|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"
     r"|\bAIza[\w\-]{30,}"
     r"|\bxox[abeprs]-[A-Za-z0-9\-]{10,}"
-    r"|[\w~.\-]{3}8Q~[\w~.\-]{30,}"
+    r"|8Q~[\w~.\-]{30,}"
     r"|\beyJ[\w\-]{8,}\.[\w\-]{8,}(?:\.[\w\-]*)?")
 PRIVATE_KEY = re.compile(r"-----BEGIN[ A-Z]*PRIVATE KEY-----.*?(?:-----END[ A-Z]*PRIVATE KEY-----|\Z)", re.S)
 # Each of these has the label in group 1 and the secret in group 2.
@@ -86,20 +86,28 @@ LABELLED = (
 )
 
 
-def labelled_secrets(text):
-    """The values with a label that are special enough to hide them in the whole session."""
-    return {match[group].strip(".:") for pattern, group, takes in LABELLED for match in pattern.finditer(text)
-            if takes(match[group]) and len(match[group].strip(".:")) >= 8 and has_letters_and_digits(match[group])
-            and not re.search(r"[/(\s]", match[group])}
+def mask_labelled(text, keep=frozenset()):
+    """The text without the secrets that have a label or a known format, and the ones to hide in the whole session."""
+    found = set()
 
+    def hide(match, group, takes):
+        secret = match[group]
+        if not takes(secret) or secret in keep:
+            return match[0]
+        if len(secret.strip(".:")) >= 8 and has_letters_and_digits(secret) and not re.search(r"[/(\s]", secret):
+            found.add(secret.strip(".:"))
+        return match[1] + "<masked>"
 
-def mask(text, secrets, keep=frozenset()):
-    for secret in sorted(secrets - keep, key=len, reverse=True):
-        text = text.replace(secret, "<masked>")
     text = PRIVATE_KEY.sub("<masked private key>", text)
     text = KNOWN_FORMAT.sub("<masked>", text)
     for pattern, group, takes in LABELLED:
-        text = pattern.sub(lambda m: m[1] + "<masked>" if takes(m[group]) and m[group] not in keep else m[0], text)
+        text = pattern.sub(lambda match: hide(match, group, takes), text)
+    return text, found
+
+
+def mask_rest(text, secrets, keep=frozenset()):
+    for secret in sorted(secrets, key=len, reverse=True):
+        text = text.replace(secret, "<masked>")
     text = LONG_BASE64.sub(lambda m: m[0][:8] + "..." if looks_random(m[0], 0.45) else m[0], text)
     return LONG.sub(lambda m: m[0][:8] + "..." if looks_random(m[0]) and m[0] not in keep else m[0], text)
 
@@ -216,14 +224,20 @@ def save(ratchet, session):
         raise NotSaved(f"no results found in {source}; did its format change?")
     helpers = {path: Text(path, own / "tool-results", images, "../images/") for path in sorted((own / "subagents").rglob("agent-*.jsonl"))}
 
-    secrets = set().union(*(labelled_secrets(words) for text in (main, *helpers.values()) for _, _, words in text.entries))
     keep = frozenset([session, *(p.stem for p in helpers), *(p.stem[len("agent-"):] for p in helpers)])
 
+    secrets = set()
+    for text in (main, *helpers.values()):
+        for index, (when, who, words) in enumerate(text.entries):
+            words, found = mask_labelled(words, keep)
+            text.entries[index] = when, who, words
+            secrets |= found
+
     def written(title, text):
-        return "\n\n".join([title, *(f"[{when}] {who}\n{mask(words, secrets, keep)}" for when, who, words in text.entries)]) + "\n"
+        return "\n\n".join([title, *(f"[{when}] {who}\n{mask_rest(words, secrets, keep)}" for when, who, words in text.entries)]) + "\n"
 
     folder = ratchet / "sessions" / f"{next(when for when, _, _ in main.entries if when)[:10]}-{session}"
-    names = "".join(f"\n- helpers/{path.stem}.md{mask(described(path), secrets, keep)}" for path in helpers)
+    names = "".join(f"\n- helpers/{path.stem}.md{mask_rest(mask_labelled(described(path))[0], secrets, keep)}" for path in helpers)
     files = {folder / "session.md": written(f"# Session {session}\n\nFolder: {main.cwd}\nHelper agents: {len(helpers)}{names}", main).encode("utf-8")}
     files.update({folder / "helpers" / f"{path.stem}.md": written(f"# Helper agent {path.stem} of session {session}", text).encode("utf-8")
                   for path, text in helpers.items()})

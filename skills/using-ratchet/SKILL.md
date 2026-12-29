@@ -15,6 +15,7 @@ Read `.ratchet/STATE.md` (the active tasks) and `.ratchet/LESSONS.md` (this proj
 
 - A task there is yours, or the user names one → `resuming-work` takes over. Stop here.
 - Other tasks belong to other agents: stay out of their owned paths (`keeping-state`) and go on.
+- `.ratchet/CONFIG.md` says `Session copy: on` → read `keeping-state` > The session copy before you write a record: you type less, and save the session instead.
 
 ## 2. Route
 

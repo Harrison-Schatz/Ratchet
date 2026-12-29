@@ -16,10 +16,11 @@ The conversation is volatile memory; `.ratchet/` is disk. Anything a fresh sessi
 ├── STATE.md        # ROSTER — index of all active tasks (one row each). Overwritten.
 ├── state/          # <task-id>.md — one per task: its full snapshot, kept after the task closes
 ├── worklog/        # <task-id>.md — one append-only journal per task
+├── sessions/       # <date>-<session id>/ — copies of the sessions themselves, only with `Session copy: on` (see The session copy)
 ├── review/         # <task-id>-<lens>-r<N>.md — one file per reviewer run: its findings, verbatim + disposition
 ├── LESSONS.md      # project rules earned from retrospectives (see retrospecting)
 ├── MISTAKES.md     # code mistakes that two or more tasks made, with the user's decision on each fix; one file for all repos in a folder (see correct)
-├── CONFIG.md       # project settings the user approved; Standards: which review standards the project follows (see reviewing-the-diff); `Plan: thorough` if the user chose it (see planning-the-work)
+├── CONFIG.md       # project settings the user approved; Standards: which review standards the project follows (see reviewing-the-diff); `Plan: thorough` if the user chose it (see planning-the-work); `Session copy: on` if the user chose it (see The session copy)
 ├── briefs/         # <task-id>-brief.md; a Tier 2 milestone's: <task-id>-m<N>-brief.md
 ├── plans/          # <task-id>-plan.md; a Tier 2 milestone's: <task-id>-m<N>-plan.md
 └── issues/         # #N records — problems found while developing the application and not fixed now (writing-the-issue); README.md pins the status vocabulary, or points at the project's own tracker/corpus
@@ -79,6 +80,7 @@ tier: 2
 phase: executing          # sizing|briefing|planning|executing|verifying|landing|retro|done
 branch: 2026-06-09-oauth-login
 owned paths: src/auth/**, tests/auth/**
+sessions: 7c1f0a52-3d1e-4b7a-9a55-0c4be2f7d810   # only with `Session copy: on`
 
 ## Done
 - login route, callback, session cookie
@@ -151,6 +153,42 @@ assumed. Plan amended (see its change log).
 ```
 
 Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocked`, `done`, `retro`. Keep entries to 1–4 lines; link to files rather than pasting them. **Evidence entries must contain the actual command and a verbatim result summary** — they are what `verifying-done` audits.
+
+## The session copy
+
+Claude Code already records each command and its output. With the line `Session copy: on` in CONFIG.md, a script saves that record in `.ratchet/`, and you type only what it does not show clearly: the why.
+
+| Log | When | You type |
+|---|---|---|
+| **Full** | the line is missing or says `off`, or the last save did not say `saved` | every entry in this file |
+| **Short** | the line says `on`, and the last save said `saved` | `sizing`, `decision` with its reason, `surprise`, the cause of a bug, `blocked`, `escalation`, one gate line, one `done` line, `retro` |
+
+**With the short log you type no other `evidence` entry,** also where another skill asks for one: a baseline, a working commit, a review fix, a docs sync. Run the proof as always; the copy holds the command and its output. The gate line says what passed, on which commit, and where the runs are:
+
+```markdown
+## [2026-06-09 17:10] 2026-06-09-oauth-login — evidence (gate, T2)
+passed @ 4be2f7d: suite, lint, scope, checks 1-5; runs: sessions/2026-06-09-7c1f0a52-3d1e-4b7a-9a55-0c4be2f7d810, 16:58 to 17:09
+```
+
+**Name the session.** When you claim or resume a task, add your session id (`echo $CLAUDE_CODE_SESSION_ID`) to the `sessions:` line of its state file, before you change anything. A later session can then save yours if it dies.
+
+**Save** each time you write the state file, after the write, in the same command that commits your records:
+
+```bash
+python "<folder of this file>/save_session.py" "<path of .ratchet>"; <the git command that commits your task's files and sessions/>
+```
+
+It updates one folder for the whole session: `session.md` (the conversation, each command and each result, with their times), `helpers/` (one file for each helper agent) and `images/` (the screenshots). `saved: …` → go on. Anything else, also no Python → the full log, from now until a save works again, and first the evidence entries that you left out since the last save that worked. The end of the task needs its own save, after the `done` line.
+
+**Find something in a copy.** It can hold megabytes, so do not read it yourself. Give your question and the folder to a helper agent on the cheapest model that you have; it searches `session.md` and `helpers/`, and answers with the lines word for word and their times.
+
+**Turn it on** only when the user asks for it or agrees. Say this first: everyone who can read the repo can then read the whole conversation, and the script hides the secrets that it recognizes, but no password that stands alone and nothing in a screenshot. Use it only in a private repo, and only where `.ratchet/` is its own git repo; otherwise each pull request shows the session. Then:
+
+1. Write `Session copy: on (<date>, <who>)` in CONFIG.md.
+2. Add the line `sessions/` to `.ratchet/.ignore`, so that a search in the project skips the copies.
+3. If `.ratchet/.gitignore` lets only Markdown through, add `!sessions/*/images/*` at its end.
+
+You see a secret in a copy → tell the user, before you push: it has to be changed where it is used.
 
 ## When to write (checklist)
 

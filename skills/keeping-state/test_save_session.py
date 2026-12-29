@@ -290,7 +290,7 @@ class TheMask(Case):
                       "app/features/health/test_token_expiry.py:31", "session: the first one of the day", "2026-06-09-oauth-login",
                       "def test_password_is_required(client):", "password reset works", "key findings: 3"):
             with self.subTest(words):
-                self.assertEqual(save_session.mask(words, set()), words)
+                self.assertEqual(save_session.mask_rest(*save_session.mask_labelled(words)), words)
 
 
 if __name__ == "__main__":

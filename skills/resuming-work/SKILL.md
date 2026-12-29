@@ -19,6 +19,8 @@ roster, or there's exactly one active row. Then, in order:
 4. The task's worklog file `.ratchet/worklog/<task-id>.md` — decisions and surprises are context the plan alone won't give you.
 5. Its review records `.ratchet/review/<task-id>-*.md` — bare findings are the work left; a `FIXED @` line records what was true at that commit, so re-check it against HEAD before trusting it.
 
+6. The state file has a `sessions:` line → first save each session that it names and that is not yours (`save_session.py "<path of .ratchet>" <session id>`, see `keeping-state` > The session copy), then add your own id. Read the last 100 lines of the newest copy: they show what the dead session was doing when it stopped. A session that cannot be saved → what only it proved is not proven: run it again.
+
 ## Step 2 — Verify reality matches the record
 
 The state file is a *claim*. Check it:
@@ -26,7 +28,7 @@ The state file is a *claim*. Check it:
 ```
 git status                  # uncommitted changes? on the recorded branch?
 git log --oneline -10       # do the commits match what the state file lists as done?
-<project test command>      # does the suite state match the last evidence entry?
+<project test command>      # does the suite state match the last evidence entry, or the last run in the session copy?
 ```
 
 | Finding | Meaning | Action |
