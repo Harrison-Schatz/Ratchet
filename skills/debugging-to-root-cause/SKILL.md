@@ -9,6 +9,8 @@ A fix you can't explain is a coin flip wearing a confidence interval. The rule: 
 
 **Prevents:** failure mode #6 (confident wrong fixes — patches that mask, shotgun debugging that thrashes).
 
+With the short log (`keeping-state` > The session copy), what the steps below send to the worklog goes in your messages, which the copy holds; the worklog gets one `decision` entry with the cause.
+
 ## Step 1 — Reproduce before anything
 
 1. Trigger the failure yourself, reliably. Record the exact command/steps in the worklog.
@@ -32,7 +34,7 @@ Append to the worklog: `hypothesis: <X causes the failure> because <evidence>`. 
 1. **Failing test first** that reproduces the bug (`testing-by-default`, bugfix row — no exceptions). No framework? A one-off script counts, but say why.
 2. ONE fix, at the origin of the bad value. No "while I'm here" cleanups riding along.
 3. Run the test → passes. Full suite → no new failures. Original symptom → gone (re-run the Step 1 reproduction, not just the new test).
-4. Worklog `evidence` entry: cause, fix, proof. With the short log (`keeping-state` > The session copy), a `surprise` entry with the cause, the fix and its commit; the steps of Step 1 and the hypotheses of Step 3 go in your messages, which the copy holds. Then `verifying-done` owns any completion claim.
+4. Worklog `evidence` entry: cause, fix, proof. Then `verifying-done` owns any completion claim.
 
 ## The three-strikes rule
 

@@ -160,35 +160,35 @@ Claude Code already records each command and its output. With the line `Session 
 
 | Log | When | You type |
 |---|---|---|
-| **Full** | the line is missing or says `off`, or the last save did not say `saved` | every entry in this file |
-| **Short** | the line says `on`, and the last save said `saved` | `sizing`, `decision` with its reason, `surprise`, the cause of a bug, `blocked`, `escalation`, one gate line, one `done` line, `retro` |
+| **Full** | the line is missing or says `off`, or the last save of your own session did not say `saved` | every entry in this file |
+| **Short** | the line says `on`, and the last save of your own session said `saved` | every entry except `evidence`; of those only the gate line, and at the baseline the names of the tests that already fail |
 
-**With the short log you type no other `evidence` entry,** also where another skill asks for one: a baseline, a working commit, a review fix, a docs sync. Run the proof as always; the copy holds the command and its output. The gate line says what passed, on which commit, and where the runs are:
+**This holds also where another skill asks for `evidence`:** a working commit, a review fix, a docs sync. Run the proof as always; the copy holds the command and its output. The cause of a bug is a `decision` entry: the cause, the fix, its commit. The gate line says what passed, on which commit, and where the runs are (Tier 0 has no gate line; its `done` line has the proof):
 
 ```markdown
 ## [2026-06-09 17:10] 2026-06-09-oauth-login — evidence (gate, T2)
 passed @ 4be2f7d: suite, lint, scope, checks 1-5; runs: sessions/2026-06-09-7c1f0a52-3d1e-4b7a-9a55-0c4be2f7d810, 16:58 to 17:09
 ```
 
-**Name the session.** When you claim or resume a task, add your session id (`echo $CLAUDE_CODE_SESSION_ID`) to the `sessions:` line of its state file, before you change anything. A later session can then save yours if it dies.
+**Name the session.** When you claim or resume a task, add your session id (`echo $CLAUDE_CODE_SESSION_ID`, in PowerShell `$env:CLAUDE_CODE_SESSION_ID`) to the `sessions:` line of its state file, before you change anything. A later session can then save yours if it dies.
 
-**Save** each time you write the state file, after the write, in the same command that commits your records:
+**Save** each time you write the state file, after the write, in the same command that commits your records (`python3` where there is no `python`):
 
 ```bash
-python "<folder of this file>/save_session.py" "<path of .ratchet>"; <the git command that commits your task's files and sessions/>
+python "<folder of this file>/save_session.py" "<path of .ratchet>" && git -C "<path of .ratchet>" add "sessions/*<your session id>/*"; <the git command that commits your task's files>
 ```
 
-It updates one folder for the whole session: `session.md` (the conversation, each command and each result, with their times), `helpers/` (one file for each helper agent) and `images/` (the screenshots). `saved: …` → go on. Anything else, also no Python → the full log, from now until a save works again, and first the evidence entries that you left out since the last save that worked. The end of the task needs its own save, after the `done` line.
+It updates one folder for the whole session: `session.md` (the conversation, each command and each result, with their times), `helpers/` (one file for each helper agent) and `images/` (the screenshots). `saved: …` → go on. Anything else, also no Python → the full log, from now until a save works again, and first the evidence entries that you left out since the last save that worked.
 
 **Find something in a copy.** It can hold megabytes, so do not read it yourself. Give your question and the folder to a helper agent on Sonnet (a smaller model misses details, a larger one finds hardly more); it searches `session.md` and `helpers/`, and answers with the lines word for word and their times.
 
-**Turn it on** only when the user asks for it or agrees. Say this first: everyone who can read the repo can then read the whole conversation, and the script hides the secrets that it recognizes, but no password that stands alone and nothing in a screenshot. Use it only in a private repo, and only where `.ratchet/` is its own git repo; otherwise each pull request shows the session. Then:
+**Turn it on** only when the user asks for it or agrees. Say this first: everyone who can read the repo can then read the whole conversation, and the script hides the secrets that it recognizes, but no password that stands away from its label or is an ordinary word, and nothing in a screenshot. Use it only in a private repo, and only where `.ratchet/` is its own git repo; otherwise each pull request shows the session. Then:
 
 1. Write `Session copy: on (<date>, <who>)` in CONFIG.md.
 2. Add the line `sessions/` to `.ratchet/.ignore`, so that a search in the project skips the copies.
-3. If `.ratchet/.gitignore` lets only Markdown through, add `!sessions/*/images/*` at its end.
+3. If `.ratchet/.gitignore` lets only Markdown through, add `!.ignore` and `!sessions/*/images/*` at its end.
 
-You see a secret in a copy → tell the user, before you push: it has to be changed where it is used.
+**You see a secret in a copy** → do not push. Tell the user: it has to be changed where it is used. Put `<masked>` in its place in the copy, do not save this session again (that would write it back), and go on with the full log. A commit that already holds the secret stays on this computer until the user says how to clean it.
 
 ## When to write (checklist)
 
@@ -200,7 +200,8 @@ You see a secret in a copy → tell the user, before you push: it has to be chan
 | Milestone sized or split | worklog `sizing (M<N>)` or `escalation (M<N>)`; task state file: phase, pointers, next action |
 | Brief approved / plan written | task state file + roster row: phase change; the brief's or plan's path in the state file |
 | Build started | task state file + roster row: phase, branch; in the state file also Left and next action |
-| Working commit during a build | worklog `evidence`; task state file: Done, Left, next action |
+| Working commit during a build | worklog `evidence` (full log only); task state file: Done, Left, next action |
+| Any write of the state file, with `Session copy: on` | your session id in it, then the save (The session copy) |
 | Non-obvious choice made | worklog `decision` (one line: what + why) |
 | Reality contradicted an assumption | worklog `surprise` (then `replanning-on-surprise`) |
 | Waiting on the user | task state file `blocked` + worklog `blocked` |

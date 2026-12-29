@@ -90,7 +90,7 @@ Everything a fresh session needs lives in `.ratchet/` at the repo root:
 
 If the session dies mid-task, the cost is at most the piece that was not committed yet: the next agent reads STATE.md, verifies it against `git status` and the test suite (state is a *claim* until checked), reconciles, and continues.
 
-**Save the session, type only the why (off by default, Claude Code only).** Claude Code already records each command and its output. With `Session copy: on` in `.ratchet/CONFIG.md`, a script saves that record in `.ratchet/sessions/`, and the agent types only decisions, surprises, causes and blockers in the worklog. The script hides the secrets that it recognizes, but no password that stands alone and nothing in a screenshot, and everyone who can read the repo can read the whole conversation. So use it only in a private repo, and only where `.ratchet/` is its own git repo. The rules: [`keeping-state`](skills/keeping-state/SKILL.md).
+**Save the session, type only the why (off by default, Claude Code only).** Claude Code already records each command and its output. With `Session copy: on` in `.ratchet/CONFIG.md`, a script saves that record in `.ratchet/sessions/`, and the agent types only decisions, surprises, causes and blockers in the worklog. The script hides the secrets that it recognizes, but no password that stands away from its label or is an ordinary word, and nothing in a screenshot; and everyone who can read the repo can read the whole conversation. So use it only in a private repo, and only where `.ratchet/` is its own git repo. The rules: [`keeping-state`](skills/keeping-state/SKILL.md).
 
 ## The skill catalog
 
@@ -173,7 +173,7 @@ Every divergence from the original has a written reason. Every skill answers "wh
 ```
 METHODOLOGY.md      # the one-page manifesto — start here
 skills/             # the 26 skills (SKILL.md + optional references/; using-ratchet/templates/ holds blank .ratchet/ file templates;
-                    # correct/ and keeping-state/ each hold a script and its tests: python -m unittest discover -s skills/correct)
+                    # correct/ and keeping-state/ each hold a script and its tests: python -m unittest discover -s skills/correct, and the same with skills/keeping-state)
 stress-tests.md     # the five dry-run traces
 .claude-plugin/     # plugin + marketplace manifests (Claude Code install)
 ```

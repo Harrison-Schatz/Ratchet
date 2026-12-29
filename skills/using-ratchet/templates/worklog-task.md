@@ -24,8 +24,6 @@ ran: <test command> → <verbatim result summary: N passed, N failed, exit code>
 ran: <lint or build command> → <verbatim result summary>
 scope: <N files, all within plan or Done-when>; plus <undeclared-but-defensible edit> (declared)
 checks: <brief acceptance check or Done-when check → the evidence that shows it, one per check>
-<!-- with the short log (`keeping-state` > The session copy), the entry above is one line, and there is no other evidence entry:
-passed @ <commit>: <suite, lint, scope, checks 1-N>; runs: sessions/<date>-<session id>, <HH:MM> to <HH:MM> -->
 
 ## [<YYYY-MM-DD HH:MM>] <task-id> — done
 <what landed: merge SHA or PR URL>; evidence: <time of the gate evidence entry | Tier 0: ran: <command> → <verbatim result>>
