@@ -2,17 +2,18 @@
 
 usage: python save_session.py <.ratchet folder> [session id]      without an id: the session that runs this command
 
-The copy is the original, except that keys in a few well-known formats and values like PASSWORD=... are hidden.
+Each copy is gzipped, because git hosts refuse files over 100 MB. It is the original, except that keys in a few well-known formats and values like PASSWORD=... are hidden.
 """
+import gzip
 import os
 import re
 import sys
 from pathlib import Path
 
-KEY = re.compile(r"\bAT(?:ATT|CTT|BB)[\w\-=]{16,}|\b(?:gh[pousr]|github_pat)_\w{20,}|\bsk-[\w\-]{20,}|\bxox[a-z]-[\w\-]{10,}"
-                 r"|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\beyJ[\w\-]{8,}\.[\w\-]{8,}[\w.\-]*"
-                 r"|(?:\b|(?<=\\[a-z]))[a-z]{2}_(?=[\w\-]*\d)(?=[\w\-]*[A-Z])[\w\-]{43}(?![\w\-])")
-LABELLED = re.compile(r"(?i)((?:password|passwd|secret|token|api_?key)[\\\"']{0,4}[ \t]*[:=][ \t]*[\\\"']{0,4})(?=[^\s\"']*\d)[^\s\"'\\]{8,}")
+# In these files a new line is written as \n, so a key can follow the letter n.
+KEY = re.compile(r"(?:\b|(?<=\\[nrt]))(?:(?:AT(?:ATT|CTT|BB)|gh[pousr]_|github_pat_|sk-|xox[a-z]-|AKIA|ASIA|eyJ(?=[\w\-]+\.))[\w\-=.]{16,}"
+                 r"|[a-z]{2}_(?=[\w\-]*\d)(?=[\w\-]*[A-Z])[\w\-]{43}(?![\w\-]))")
+LABELLED = re.compile(r"(?i)((?:password|passwd|secret|token|api_?key)(?:\\?[\"']){0,2}[ \t]*[:=][ \t]*(?:\\?[\"']){0,2})(?=[^\s\"']*\d)[^\s\"'\\]{8,}")
 
 
 def mask(text):
@@ -28,10 +29,11 @@ def save(ratchet, session):
         raise OSError(f"no folder {ratchet}")
     files = [source, *(path for path in source.with_suffix("").rglob("*") if path.is_file())]
     for path in files:
-        copy = ratchet / "sessions" / path.relative_to(source.parent)
+        copy = ratchet / "sessions" / f"{path.relative_to(source.parent)}.gz"
         copy.parent.mkdir(parents=True, exist_ok=True)
-        copy.write_bytes(mask(path.read_bytes().decode("utf-8", "surrogateescape")).encode("utf-8", "surrogateescape"))
-    return f"saved: sessions/{session}.jsonl and {len(files) - 1} files in sessions/{session}/"
+        words = mask(path.read_bytes().decode("utf-8", "surrogateescape"))
+        copy.write_bytes(gzip.compress(words.encode("utf-8", "surrogateescape"), 6, mtime=0))
+    return f"saved: sessions/{session}.jsonl.gz and {len(files) - 1} files in sessions/{session}/"
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+import gzip
 import json
 import os
 import subprocess
@@ -39,14 +40,15 @@ class SaveSession(unittest.TestCase):
             self.write(name, data)
         done = self.run_script(self.ratchet)
         self.assertEqual((done.returncode, done.stdout.startswith("saved: ")), (0, True), done.stderr)
-        self.assertEqual({p.relative_to(self.copies).as_posix(): p.read_bytes() for p in self.copies.rglob("*") if p.is_file()}, files)
+        self.assertEqual({p.relative_to(self.copies).as_posix(): gzip.decompress(p.read_bytes()) for p in self.copies.rglob("*") if p.is_file()},
+                         {f"{name}.gz": data for name, data in files.items()})
 
     def test_a_second_save_and_a_save_by_id_hold_the_new_part(self):
         self.write(f"{ID}.jsonl", b"one\n")
         self.run_script(self.ratchet)
         self.write(f"{ID}.jsonl", b"one\ntwo\n")
         self.run_script(self.ratchet, ID, running="another")
-        self.assertEqual((self.copies / f"{ID}.jsonl").read_bytes(), b"one\ntwo\n")
+        self.assertEqual(gzip.decompress((self.copies / f"{ID}.jsonl.gz").read_bytes()), b"one\ntwo\n")
 
     def test_it_says_not_saved(self):
         self.write(f"{ID}.jsonl", b"one\n")
@@ -58,14 +60,14 @@ class SaveSession(unittest.TestCase):
         self.assertIn("not saved: ", self.run_script(self.ratchet).stderr)
 
     def test_a_known_key_and_a_labelled_value_are_hidden(self):
-        for words in ("ghp_" + "a1B2" * 9, "ATATT3x" + "a1B2" * 9, "ab_" + "a1B2" * 10 + "a1B", "DB_PASSWORD=Harbor!4821", '{"api_key": "Falcon-77312"}'):
+        for words in ("ghp_" + "a1B2" * 9, "ATATT3x" + "a1B2" * 9, "ab_" + "a1B2" * 10 + "a1B", "DB_PASSWORD=Harbor!4821", '{"api_key": "Falcon-77312"}', "the first line\nghp_" + "a1B2" * 9):
             with self.subTest(words):
                 hidden = save_session.mask(json.dumps(words))
                 self.assertIn("<masked>", json.loads(hidden))
                 self.assertNotRegex(hidden, "a1B2|4821|77312")
 
     def test_other_text_stays(self):
-        for words in ("test_password_reset: FAILED", "token = make(conn, name)", f"session {ID}"):
+        for words in ("test_password_reset: FAILED", "token = make(conn, name)", f"session {ID}", json.dumps("about the token:\n12345678 birds")):
             with self.subTest(words):
                 self.assertEqual(save_session.mask(words), words)
 
