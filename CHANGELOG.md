@@ -7,7 +7,7 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 ### Added
 - In Claude Code, a small script can now save each session in `.ratchet/sessions/`, as readable text with the sessions of its helper agents and its screenshots. (#22)
 - It is off until you put `Session copy: on` in `.ratchet/CONFIG.md`, because everyone who can read the repository can then read the whole conversation; the skill `keeping-state` says what to check first. (#22)
-- The copy now hides the passwords and keys that the script recognizes, but no password that stands away from its label or is a plain word in a sentence (`the password is sunshine`), and nothing in a screenshot. (#22)
+- A password in the conversation stays readable in the copy, because the script hides only a few key formats and values like `PASSWORD=...`. (#22)
 - With the setting on, the agent now leaves its commands and their results out of the task log, because the saved session holds them; only the result of the final check, and tests that failed before it began, still go in. (#22)
 - With the setting on, an agent that resumes a task now first saves the session that stopped, and reads how it ended. (#22)
 

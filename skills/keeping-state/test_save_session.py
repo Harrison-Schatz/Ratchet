@@ -1,15 +1,11 @@
 import base64
 import json
 import os
-import random
 import re
-import string
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
-import uuid
 from pathlib import Path
 
 import save_session
@@ -174,11 +170,6 @@ class ThePicturesAndTheHelpers(Case):
         self.assertIn("Count the red birds", helper)
         self.assertTrue((self.folder / "helpers" / re.search(r"\((\.\./images/.+?)\)", helper)[1]).is_file())
 
-    def test_a_picture_after_a_word_like_password_keeps_its_link(self):
-        for words in ("It asks for a password", "Here is the secret:", "I typed the API key"):
-            with self.subTest(words):
-                self.assertIn(f"{words}\n![screenshot](images/", self.save(entry("user", [text(words), picture()])))
-
 
 class WhenItRuns(Case):
     def test_a_second_save_adds_the_new_part(self):
@@ -222,196 +213,17 @@ class WhenItRuns(Case):
         self.assertIn("not saved: ", done.stdout)
 
 
-pick = random.Random(20261229)
-LETTERS = string.ascii_letters + string.digits
-HEX = "0123456789abcdef"
-
-
-def chars(count, of=LETTERS):
-    return "".join(pick.choice(of) for _ in range(count))
-
-
-def person():
-    """a password that a person made up"""
-    word = pick.choice(["Winter", "Harbor", "Copper", "Maple", "Falcon", "Garden", "Rocket", "Silver"])
-    return word + pick.choice(["", "!", "-", "#"]) + str(pick.randint(100, 9999)) + pick.choice(["", "!", "$", "?"])
-
-
-def strong(symbols="!#%^*-_"):
-    return chars(pick.randint(14, 22), LETTERS + symbols)
-
-
-def every_symbol():
-    return strong(string.punctuation)
-
-
-def no_quote():
-    return strong("!#$%^&*-_=+;<>@,.?|()[]{}~")
-
-
-def base_64(count):
-    return base64.b64encode(bytes(pick.randrange(256) for _ in range(count))).decode()
-
-
-# Each secret here is invented by the test. {v} is its place in the line.
-WITH_A_LABEL = {
-    "env file": (strong, "DB_PASSWORD={v}"),
-    "env file, hex": (lambda: chars(64, HEX), "SECRET_KEY={v}"),
-    "JSON": (lambda: chars(40), '{{"access_token": "{v}", "expires_in": 3600}}'),
-    "JSON in JSON": (strong, '{{\\"password\\": \\"{v}\\"}}'),
-    "JSON, with spaces": (lambda: f"{person()}, {person()}", '{{"password": "{v}"}}'),
-    "env file, with a comma": (lambda: f"{person()},{person()}", "DB_PASSWORD={v}"),
-    "YAML": (person, "      POSTGRES_PASSWORD: {v}"),
-    "PowerShell": (strong, "$env:PGPASSWORD = '{v}'"),
-    "before a command": (person, "PGPASSWORD={v} psql -h db -U app -c 'select 1'"),
-    "command option": (strong, "mytool login --user svc --password {v} --quiet"),
-    "SQL": (person, "ALTER USER app WITH PASSWORD '{v}';"),
-    "Windows connection string": (strong, "Server=sql01;Database=ops;User Id=svc;Password={v};Encrypt=true"),
-    "database URL": (strong, "postgresql://app:{v}@db.internal:5432/app"),
-    "curl -u": (lambda: chars(24), "curl -s -u svc:{v} https://example.invalid/api"),
-    "link with a signature": (lambda: chars(43), "https://files.example.invalid/x.pdf?se=2027-01-01&sig={v}"),
-    "login header": (lambda: chars(48), "Authorization: Bearer {v}"),
-    "login header, basic": (lambda: base_64(30), "Authorization: Basic {v}"),
-    "key header, UUID": (lambda: str(uuid.UUID(int=pick.getrandbits(128))), "x-api-key: {v}"),
-    "cookie": (lambda: chars(43, LETTERS + "-_"), "Set-Cookie: session={v}; Path=/; HttpOnly"),
-    "sentence": (person, "The admin password is {v} and it works on the test server."),
-    "XML": (strong, "<Password>{v}</Password>"),
-    "env file, every symbol": (every_symbol, "DB_PASSWORD={v}"),
-    "env file, PASS": (every_symbol, "SMTP_PASS={v}"),
-    "env file, as grep shows it": (every_symbol, ".env:12:DB_PASSWORD={v}"),
-    "JSON, pass": (no_quote, '{{"user": "svc", "pass": "{v}"}}'),
-    "JSON, a quote inside": (person, '{{"password": "Kd9\\\\"{v}"}}'),
-    "JSON, name and value": (no_quote, '{{"name": "DB_PASSWORD", "value": "{v}"}}'),
-    "YAML, name and value": (person, "- name: DB_PASSWORD\n  value: {v}"),
-    "YAML, block": (person, "password: |\n  {v}"),
-    "Terraform": (no_quote, 'variable "db_password" {{\n  type = string\n  default = "{v}"\n}}'),
-    "command option, any symbol": (no_quote, "mytool login --password {v} --quiet"),
-    "command option, short": (person, "mytool login --pass {v}"),
-    "mysql": (person, "mysql -u root -p{v} ops"),
-    "sqlcmd": (person, "sqlcmd -S sql01 -U svc -P {v} -Q 'select 1'"),
-    "docker login": (person, "docker login -u svc -p {v} registry.example.invalid"),
-    "curl --user": (person, "curl --user svc:{v} https://example.invalid"),
-    "PowerShell, secure string": (no_quote, "$p = ConvertTo-SecureString '{v}' -AsPlainText -Force"),
-    "PowerShell, set in the environment": (no_quote, "[Environment]::SetEnvironmentVariable('DB_PASSWORD', '{v}', 'User')"),
-    "Python, default": (no_quote, "os.environ.get('DB_PASSWORD', '{v}')"),
-    "Python, with a type": (no_quote, 'password: str = "{v}"'),
-    "Python, bytes": (no_quote, 'SECRET_KEY = b"{v}"'),
-    "Python, compared": (no_quote, 'assert password == "{v}"'),
-    "Python, login pair": (no_quote, "requests.get(url, auth=('svc', '{v}'))"),
-    "browser, typed": (person, "element: Password field\nref: e12\ntext: {v}"),
-    "browser, form": (no_quote, '{{"name": "Password", "type": "textbox", "ref": "e5", "value": "{v}"}}'),
-    "browser, code": (no_quote, "page.getByRole('textbox', {{ name: 'Password' }}).fill('{v}')"),
-    "database URL, @ inside": (lambda: f"{person()}@{person()}", "postgresql://app:{v}@db.internal:5432/app"),
-    "Markdown, bold": (person, "**Password:** {v}"),
-    "Markdown, table row": (person, "| Password | {v} |"),
-    "question and answer": (person, '"What is the test password?"="{v}"'),
-    "sentence, for whom": (person, "the password for svc is now: {v}"),
-    "sentence, for whom, longer": (person, "The password for the admin user is {v}"),
-    "name in brackets": (person, "Password (admin): {v}"),
-    "name and password": (person, "Test credentials: admin / {v}"),
-    "sentence, changed": (person, "password changed to {v}"),
-    "letters, on the next line": (lambda: chars(12, string.ascii_letters) + "aZ", "Password:\n{v}"),
-    "question that goes on": (person, '"What password should I use for the test user?"="{v}"'),
-    "JavaScript, pass": (no_quote, "auth: {{ user: 'svc', pass: '{v}' }}"),
-    "YAML, pass": (person, "mail:\n  pass: {v}"),
-    "SQL Server": (person, "CREATE LOGIN svc WITH PASSWORD = N'{v}'"),
-    "PowerShell, secure string, options first": (no_quote, 'ConvertTo-SecureString -AsPlainText "{v}" -Force'),
-    "secret store": (person, 'gh secret set DB_PASSWORD --body "{v}"'),
-    "Python, set": (no_quote, "user.set_password('{v}')"),
-}
-KNOWN_FORMAT = {
-    "Atlassian": (lambda: "ATATT3x" + chars(180, LETTERS + "-_") + "=" + chars(8, "0123456789ABCDEF"), "{v}"),
-    "GitHub": (lambda: "ghp_" + chars(36), "{v}"),
-    "Anthropic": (lambda: "sk-ant-api03-" + chars(90, LETTERS + "-_"), "{v}"),
-    "Hugging Face": (lambda: "hf_" + chars(34, string.ascii_letters), "{v}"),
-    "GitLab": (lambda: "glpat-" + chars(20), "{v}"),
-    "Stripe": (lambda: "sk_live_" + chars(24), "{v}"),
-    "ClickUp": (lambda: "pk_" + chars(8, string.digits) + "_" + chars(32, string.ascii_uppercase + string.digits), "{v}"),
-    "HubSpot": (lambda: f"pat-na1-{uuid.UUID(int=pick.getrandbits(128))}", "{v}"),
-    "Azure DevOps": (lambda: chars(52, string.ascii_lowercase + "234567"), "{v}"),
-    "private key": (lambda: base_64(300), "-----BEGIN PRIVATE KEY-----\n{v}\n-----END PRIVATE KEY-----"),
-}
-LONG_AND_RANDOM = {
-    "hex": (lambda: chars(64, HEX), "{v}"),
-    "base64": (lambda: base_64(32), "{v}"),
-    "32 characters": (lambda: chars(32), "{v}"),
-}
-
-
-def readable(secret, saved):
-    """The whole value is there, or more than 8 characters of it in a row."""
-    return secret in saved or len(secret) > 12 and any(secret[i:i + 9] in saved for i in range(len(secret) - 8))
-
-
-class TheMask(Case):
-    def left(self, ways, each=40):
-        planted = [(way, make(), line) for way, (make, line) in ways.items() for _ in range(each)]
-        saved = self.save(*[entry("user", [result(1, f"The first bird\n{line.format(v=v)}\nThe last bird")]) for _, v, line in planted])
-        self.assertEqual(saved.count("The first bird"), len(planted))
-        return [(way, v) for way, v, _ in planted if readable(v, saved)]
-
-    def test_a_secret_with_a_label_is_hidden(self):
-        self.assertEqual(self.left(WITH_A_LABEL), [])
-
-    def test_a_secret_with_a_known_format_is_hidden(self):
-        self.assertEqual(self.left(KNOWN_FORMAT), [])
-
-    def test_a_long_random_string_is_hidden(self):
-        self.assertLess(len(self.left(LONG_AND_RANDOM)), 5)
-
-    def test_a_secret_seen_once_with_a_label_is_hidden_in_every_file(self):
-        self.session(entry("user", "Log in as admin with Harbor!4821 and open the page"), name=f"{ID}/subagents/agent-a1.jsonl")
-        saved = self.save(entry("user", "PGPASSWORD=Harbor!4821 psql"), entry("assistant", [text("I typed Harbor!4821 there")]))
-        self.assertNotIn("Harbor!4821", saved + (self.folder / "helpers" / "agent-a1.md").read_text("utf-8"))
-
-    def test_a_secret_in_a_call_and_in_a_cut_result_is_hidden(self):
-        output = self.project / ID / "tool-results" / "b7jz.txt"
-        output.parent.mkdir(parents=True)
-        output.write_text("API_KEY=Falcon-77312-Maple", "utf-8")
-        saved = self.save(entry("assistant", [call(1, "Write", file_path=".env", content="DB_PASSWORD=Winter!9123\n")]),
-                          entry("user", [result(1, f"Full output saved to: {output}\n")]))
-        self.assertNotIn("Winter!9123", saved)
-        self.assertNotIn("Falcon-77312-Maple", saved)
-
-    def test_what_a_reader_needs_stays(self):
-        for words in ("142 passed, 0 failed in 12.31s", "commit 9ff5c9c on main", "The password field is empty", "the token expires after 3600 seconds",
-                      "app/features/health/test_token_expiry.py:31", "session: the first one of the day", "2026-06-09-oauth-login",
-                      "def test_password_is_required(client):", "password reset works", "key findings: 3",
-                      "test_password_reset: FAILED", "test_password_reset PASSED", "key: 9ff5c9c1ab", "session 5e0c7c1e",
-                      "docker run --user 1000:1000 app", "http://localhost:5173/@vite/client", "grep -rE 'password|api_key2' src", "PASS: test_login_v2", "pass: 12, fail: 0",
-                      "[2026-06-09-session-token 7b569ce] Add it", "[2026-06-09-secret-store 7b569ce] Add it", "password_tests: 12/12", "merged session-secret-store (7b569ce)", "GET /data with a token      -> HTTP/1.1 401 Unauthorized",
-                      "def test_the_secret(monkeypatch):\n    monkeypatch.setenv(1)", "grep 'proxy_pass' app/nginx2.conf",
-                      "if not password:\n    raise ValueError(1)",
-                      "docker run -v \"$(pwd -W)\":/app app", "the line -----BEGIN PRIVATE KEY----- starts a key", "sku_k5ph2024 is red",
-                      "proxy_pass http://127.0.0.1:8083;", "OAUTH2_PROXY_COOKIE_NAME: _shop_oauth2", 'SECRET_HEADER = "X-Shop-Proxy"'):
+class TheMask(unittest.TestCase):
+    def test_a_known_key_and_a_labelled_value_are_hidden(self):
+        for words in ("ghp_" + "a1B2" * 9, "ATATT3x" + "a1B2" * 9, "ab_" + "a1B2" * 10 + "a1B", "DB_PASSWORD=Harbor!4821", '{"api_key": "Falcon-77312"}', '{\\"token\\": \\"Falcon-77312\\"}'):
             with self.subTest(words):
-                self.assertEqual(save_session.mask_rest(*save_session.mask_labelled(words)), words)
+                self.assertIn("<masked>", save_session.mask(words))
+                self.assertNotRegex(save_session.mask(words), "a1B2|4821|77312")
 
-    def test_ids_of_sessions_and_helpers_stay(self):
-        other = "9f8e7d6c-1234-4abc-9def-0123456789ab"
-        self.session(entry("user", "Earlier"), name=f"{other}.jsonl")
-        words = f"runs: sessions/2026-06-09-{ID}, 16:58\nsessions: {other}, {ID}\nsession={other}"
-        self.assertIn(words, self.save(entry("user", words)))
-
-    def test_a_name_in_the_code_is_not_hidden_everywhere(self):
-        saved = self.save(entry("user", "test_password_v2=test_login_2"), entry("user", "later test_login_2 failed"))
-        self.assertIn("later test_login_2 failed", saved)
-
-    def test_a_password_with_brackets_is_hidden_everywhere(self):
-        saved = self.save(entry("user", "DB_PASSWORD=Kd9(Lq82Zz)x7"), entry("user", "I typed Kd9(Lq82Zz)x7 there"))
-        self.assertNotIn("Lq82Zz", saved)
-
-    def test_an_odd_character_in_a_secret_does_not_stop_it_or_show_it(self):
-        self.assertNotIn("Lq82Zz", self.save(entry("user", '{"password": "Kd92\ud83dLq82Zz"}')) + self.said)
-
-    def test_a_secret_inside_a_longer_one_does_not_show_the_rest(self):
-        saved = self.save(entry("user", "API_KEY=a8Kq2LzP9x"), entry("user", "then a8Kq2LzP9xWm4Tq1Zr5Vb came"))
-        self.assertNotIn("Wm4Tq1Zr5Vb", saved)
-
-    def test_a_very_long_line_does_not_stop_it(self):
-        start = time.monotonic()
-        self.save(entry("user", "-" * 100_000 + "\n" + "password" * 5_000 + "\n" + '"' * 100_000 + "\npassword " + "\\" * 40_000))
-        self.assertLess(time.monotonic() - start, 20)
+    def test_other_text_stays(self):
+        for words in ("test_password_reset: FAILED", "token = make(conn, name)", "Here is the secret:\n![screenshot](images/0a1b2c3d4e5f.png)", f"session {ID}"):
+            with self.subTest(words):
+                self.assertEqual(save_session.mask(words), words)
 
 
 if __name__ == "__main__":

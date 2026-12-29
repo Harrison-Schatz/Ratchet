@@ -2,8 +2,7 @@
 
 usage: python save_session.py <.ratchet folder> [session id]      without an id: the session that runs this command
 
-Hides the secrets that it can recognize: a password with its label, a known key format, a long random string.
-It cannot recognize a password that stands alone, or anything in a screenshot.
+Hides only keys in a well-known format and values like PASSWORD=...; anything else stays readable.
 Leaves out what Claude Code adds around the conversation: hook results, tool lists, reminders, settings.
 """
 import base64
@@ -13,7 +12,6 @@ import json
 import os
 import re
 import sys
-import urllib.parse
 from pathlib import Path
 
 
@@ -21,145 +19,14 @@ class NotSaved(Exception):
     pass
 
 
-# ---- the mask
-
-# SECRET_NAME, COOKIE_PREFIX and the like name something; they do not hold a secret.
-TAIL = r"(?![\w\-]{0,40}(?:name|header|prefix|file|path)\b)[\w\-]{0,40}"
-LABEL = (r"(?:pass(?:word|wd|phrase|code)|(?<=[_\-\"'&?;$])(?!(?<=proxy_)pass[\s\"'])pass(?![a-z])|\bpass(?=\s*=)"
-         r"|(?-i:\bpass)(?=:\s*[\"'])|(?m:^[ \t]*)(?-i:pass)(?=:[ \t])|\bpw(?=\s*[:=])|pwd|secret|credentials?|connection[_\- ]?string"
-         r"|(?:api|access|private|signing|encryption|account)[_\- ]?key)" + TAIL)
-TOKEN_LABEL = r"(?:token|cookie|authorization|auth(?!or))" + TAIL
-ANY_LABEL = r"(?:token|cookie|auth(?!or)|bearer|basic|session|key(?!board|word))" + TAIL
-
-CLOSE = r"[?\"'`*\\\]>]{0,20}"
-SET = (r"(?:\s*\[[^\]\n]{1,30}\]){0,3}\s*(?::\s*str(?:ing)?\s*=|:=|=>|[!=]={1,2}|[:=→])[*_]*\s*"
-       r"(?:(?:[|>][+\-]?|```\w*)[ \t]*\n\s*)?(?:[bfrun@](?=[\"'`]))?[\[(]?")
-OPEN = r"[\"'`*\\(]{0,20}"
-# In quotes: to the closing quote, which has as many backslashes as the opening one. Without: to the next space or quote.
-QUOTED = r"(?P<esc>\\{0,15})(?P<quote>[\"'`])((?:(?!(?<!\\)(?P=esc)(?P=quote))[^\n]){4,200})(?=(?<!\\)(?P=esc)(?P=quote))"
-START = r"(?!!\[screenshot\]|<masked|(?<=[\"'`])[,;:)\]}])"
-PIECE = r"(?:[^\s\"'`;,<>|)\\]|(?:[;,>|)\\]|<(?!/))+(?=[^\s\"'`;,<>|)\\]))"
-SECRET = rf"(?:{QUOTED}|{OPEN}({START}{PIECE}{{4,}}))"
-
-KNOWN_FORMAT = re.compile(
-    r"\bAT(?:ATT|CTT|BB)[\w\-=]{16,}"
-    r"|\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_\w{20,}|\bglpat-[\w\-]{20,}"
-    r"|\bsk-[\w\-]{20,}|\bhf_[A-Za-z0-9]{30,}"
-    r"|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"
-    r"|\bAIza[\w\-]{30,}|\bGOCSPX-[\w\-]{20,}|\bya29\.[\w\-]{20,}"
-    r"|\bxox[abeprs]-[A-Za-z0-9\-]{10,}|\bhooks\.slack\.com/services/[\w/]+"
-    r"|\b[srp]k_(?:live|test)_\w{16,}|\bwhsec_\w{20,}|\bpk_\d+_\w{20,}|\bpat-\w{2,4}-[0-9a-f\-]{36}"
-    r"|\bnpm_\w{30,}|\bpypi-[\w\-]{50,}|\bSG\.[\w\-]{16,}\.[\w\-]{16,}|\bshpat_\w{32}|\bdapi[0-9a-f]{32}"
-    r"|8Q~[\w~.\-]{30,}|\b[a-z2-7]{52}\b"
-    r"|\beyJ[\w\-]{8,}\.[\w\-]{8,}(?:\.[\w\-]*)?")
-PRIVATE_KEY = re.compile(r"-----BEGIN[ A-Z]*PRIVATE KEY-----(?=.{0,200}?[A-Za-z0-9+/]{40}).*?(?:-----END[ A-Z]*PRIVATE KEY-----|\Z)", re.S)
-LONG = re.compile(r"[\w+=~%\-]{16,}")
-LONG_BASE64 = re.compile(r"(?<![\w+/])[A-Za-z0-9+/]{40,}={0,2}")
-HARMLESS = re.compile(r"(?i)(?:pass(?:ed)?|fail(?:ed|ure)?|errors?|ok|skip(?:ped)?|xfail|xpass|true|false|null|none|undefined"
-                      r"|required|optional|missing|invalid|empty|string|SecretStr|\d+/\d+)\W*")
-COMMIT = re.compile(r"\W?[0-9a-f]{7,12}\W*")
-NAME = re.compile(r"[a-z][a-z0-9]*(?:[._\-][a-z][a-z0-9]*)+(?:[_\-]\d{1,2})?")
+KEY = re.compile(r"\bAT(?:ATT|CTT|BB)[\w\-=]{16,}|\b(?:gh[pousr]|github_pat)_\w{20,}|\bsk-[\w\-]{20,}|\bxox[a-z]-[\w\-]{10,}"
+                 r"|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\beyJ[\w\-]{8,}\.[\w\-]{8,}[\w.\-]*"
+                 r"|(?:\b|(?<=\\[a-z]))[a-z]{2}_(?=[\w\-]*\d)(?=[\w\-]*[A-Z])[\w\-]{43}(?![\w\-])")
+LABELLED = re.compile(r"(?i)((?:password|passwd|secret|token|api_?key)[\\\"']{0,4}[ \t]*[:=][ \t]*[\\\"']{0,4})(?=[^\s\"']*\d)[^\s\"'\\]{8,}")
 
 
-def has_letters_and_digits(value):
-    return any(c.isdigit() for c in value) and any(c.isalpha() for c in value)
-
-
-def is_restless(value, share=0.25):
-    """Random text changes often between digits, small and capital letters. Words, paths and dates do not."""
-    kinds = ["digit" if c.isdigit() else "small" if c.islower() else "capital" for c in value if c.isalnum()]
-    return sum(a != b for a, b in zip(kinds, kinds[1:])) >= share * (len(kinds) - 1)
-
-
-def looks_random(value, share=0.25):
-    return has_letters_and_digits(value) and is_restless(value, share)
-
-
-def is_no_word(value):
-    return not re.fullmatch(r"[A-Za-z'\-]+[.:!?]*", value)
-
-
-def always(value):
-    return True
-
-
-# (pattern whose last group is the secret, which values it takes). The narrow ones come first.
-LABELLED = [(re.compile(pattern), takes) for pattern, takes in (
-    (r"(?i)\b[a-z][a-z0-9+.\-]{1,20}://[^\s:/\"'<>]{0,80}:(?!\d{1,5}/)([^\s\"'`]{1,300})(?=@[^\s@/])", always),
-    (r"(?i)[?&](?:sig|signature|token|key|api_?key|code|secret|password|access_token)=([^&\s\"'<>]{6,})", always),
-    (r"\s(?:-u|--user)[\s=]+[\"']?[^\s:\"']{1,80}:(?!\d+\b)([^\s\"']{3,})", always),
-    (r"\bcurl\b[^|;]{0,300}?\s-u\s*[\"']?[^\s\"']{1,80}?:([^\s\"']{3,})", always),
-    (r"\b(?:mysql\w*|mariadb)\s[^\n|;]{0,200}?\s-p[\"']?([^\s\"']{3,})", always),
-    (r"\b(?:docker login|sqlcmd|bcp|redis-cli|az login|sshpass)\b[^\n|;]{0,200}?\s-[pPa]\s*[\"']?([^\s\"']{3,})", always),
-    (rf"(?i)ConvertTo-SecureString\s+(?:-(?:String|AsPlainText|Force)\s+)*{QUOTED}", always),
-    (rf"(?i)\b(?:auth\s*=\s*|HTTPBasicAuth|NetworkCredential)\(\s*[\"'][^\"'\n]*[\"']\s*,\s*{QUOTED}", always),
-    (r"(?i)\b(?:bearer|basic)\s+([A-Za-z0-9+/._\-=]{16,})", has_letters_and_digits),
-    (rf"(?i){LABEL}[^\n]{{0,80}}?\.(?:fill|type|pressSequentially|send_keys)\(\s*{QUOTED}", always),
-    (rf"(?i){LABEL}[\"'`\])]+\s*,\s*{QUOTED}", is_no_word),
-    (rf"(?i){LABEL}(?:[^{{}}]{{0,60}}\{{)?[^{{}}]{{0,120}}?\b(?:value|text|default)[\"'\\]*\s*[:=]\s*{SECRET}", always),
-    (rf"(?i)(?:set|check|verify|hash)_?{LABEL}\(\s*{QUOTED}", always),
-    (rf"(?i){LABEL}[^\n|;]{{0,120}}?\s(?:--body|--value|-b)[\s=]+{SECRET}", always),
-    (rf"(?i){LABEL}[^\"\n]{{0,80}}\?[\"\\]+\s*=\s*{QUOTED}", lambda v: is_no_word(v) and (" " not in v or has_letters_and_digits(v))),
-    (rf"(?i){LABEL}{CLOSE}\s*[:=][ \t]*[*`]*[\w.@\-]{{2,40}}`?[ \t]+/[ \t]+{SECRET}", is_no_word),
-    (rf"(?i){LABEL}[*`]*\s*(?:\([^()\n]{{1,40}}\)|for\s[^\n:=]{{1,40}}?)[*`]*\s*(?::|\bis\b)[*`]*[ \t]*{SECRET}", is_no_word),
-    (rf"(?i){LABEL}{CLOSE}(?:{SET}|\s+(?:(?:is|was)\s+)?){QUOTED}", always),
-    (rf"(?im)^[ \t+\-]{{0,40}}(?:(?:export|set|env|arg)\s+|\d+[\s→]+)?[\w.\-$:]{{0,60}}?{LABEL}[ \t]*[:=][ \t]*(?!{QUOTED}){START}(\S{{4,}})", always),
-    (rf"(?i)(?:{LABEL}{CLOSE}{SET}|<[\w:]*{LABEL}>){SECRET}", always),
-    (rf"(?i)(?<![\w\-])--?[\w\-]{{0,40}}?{LABEL}\s+(?!--|-[a-z]+(?:[\s=]|$))[\"'`(]*{START}([^\s\"'`]{{4,}})", always),
-    (rf"(?i){LABEL}[*`_]*(?:[ \t]+\|[ \t]+|[ \t]*</t[dh]>\s*<t[dh][^>]*>){SECRET}", is_no_word),
-    (rf"(?i){LABEL}{CLOSE}(?:\s+(?:for\s+\S+\s+)?(?:is|was|are|should be|(?:changed|set|reset)\s+to)(?:\s+now)?:?\s+|[ \t]+(?!--|-[a-z]+(?:[\s=]|$)))(?![}})\]]){SECRET}", is_no_word),
-    (rf"(?i){TOKEN_LABEL}{CLOSE}{SET}{OPEN}({START}{PIECE}{{8,}})", lambda v: has_letters_and_digits(v) or len(v) >= 20 and is_restless(v)),
-    (rf"(?i){ANY_LABEL}{CLOSE}(?:\s*(?:=>|[:=])\s*|[ \t]+){OPEN}({START}{PIECE}{{8,}})", lambda v: looks_random(v) and not COMMIT.fullmatch(v)),
-)]
-
-
-def is_an_id(value, keep):
-    return re.sub(r"^(?:\w+=)?(?:agent-|\d{4}-\d\d-\d\d-)?", "", value.strip(".,:;)")) in keep
-
-
-def forms(secret):
-    """What to hide in the whole session after this secret was seen once. Not a name in the code, a path or a short word."""
-    for value in {secret, re.split(r"[;,<>|)\\&]", secret)[0]}:
-        value = value.strip(".:,")
-        if (len(value) >= 8 and has_letters_and_digits(value) and not re.search(r"\\|\s|://", value) and not NAME.fullmatch(value)
-                and not COMMIT.fullmatch(value) and (is_restless(value) or not re.search(r"[(){}\[\]/]|^\$", value))):
-            yield from (value, urllib.parse.quote(value, safe="", errors="replace"), json.dumps(value)[1:-1])
-
-
-def mask_labelled(text, keep=frozenset()):
-    """The text without the secrets that have a label or a known format, and the ones to hide in the whole session."""
-    found = set()
-
-    def hide(match, takes):
-        secret = match[match.lastindex]
-        start, end = (place - match.start() for place in match.span(match.lastindex))
-        if not takes(secret) or HARMLESS.fullmatch(secret) or is_an_id(secret, keep):
-            return match[0]
-        after = match.end(match.lastindex)
-        if re.match(r"\(?[0-9a-f]{7,12}[\])].?$", secret + match.string[after:after + 1]):  # git commit prints [branch 9ff5c9c]
-            return match[0]
-        if re.fullmatch(r"[A-Z]?[a-z']+[.:!?]*", secret) and re.search(r"[:=]\s*\n\s*$", match[0][:start]):  # the next line begins with a word
-            return match[0]
-        found.update(forms(secret))
-        return match[0][:start] + "<masked>" + match[0][end:]
-
-    text = PRIVATE_KEY.sub("<masked private key>", text)
-    text = KNOWN_FORMAT.sub("<masked>", text)
-    for pattern, takes in LABELLED:
-        text = pattern.sub(lambda match: hide(match, takes), text)
-    return text, found
-
-
-def mask_rest(text, secrets, keep=frozenset()):
-    def cut(match, share=0.25):
-        if not looks_random(match[0], share) or is_an_id(match[0], keep):
-            return match[0]
-        return "<masked>" if any(secret in match[0] for secret in secrets) else match[0][:8] + "..."
-
-    text = LONG.sub(cut, LONG_BASE64.sub(lambda match: cut(match, 0.45), text))
-    for secret in sorted(secrets, key=len, reverse=True):
-        text = text.replace(secret, "<masked>")
-    return text
+def mask(text):
+    return LABELLED.sub(r"\1<masked>", KEY.sub("<masked>", text))
 
 
 # ---- the session file
@@ -221,7 +88,7 @@ class Text:
 
     def add(self, when, who, words):
         if words.strip():
-            self.entries.append((local(when), who, words.strip()))
+            self.entries.append((local(when), who, mask(words.strip())))
 
     def words(self, content):
         if content is None or isinstance(content, str):
@@ -263,7 +130,7 @@ def local(when):
 
 def described(helper):
     try:
-        return ": " + json.loads(helper.with_suffix(".meta.json").read_text("utf-8"))["description"]
+        return ": " + mask(json.loads(helper.with_suffix(".meta.json").read_text("utf-8"))["description"])
     except (OSError, ValueError, KeyError, TypeError):
         return ""
 
@@ -287,23 +154,12 @@ def save(ratchet, session):
     if sum(len(text.names) for text in texts) > 4 and not any(text.results for text in texts):
         raise NotSaved(f"no results found in {source}; did its format change?")
 
-    # Ids of sessions and helpers look like secrets, and a reader needs them.
-    keep = {path.stem.replace("agent-", "", 1) for path in (*helpers, *projects.glob("*/*.jsonl"))}
-    keep |= {folder.name[11:] for folder in ratchet.glob("sessions/*")}
-
-    secrets = set()
-    for text in texts:
-        for index, (when, who, words) in enumerate(text.entries):
-            words, found = mask_labelled(words, keep)
-            text.entries[index] = when, who, words
-            secrets |= found
-
     def written(title, text):
-        entries = (f"[{when}] {who}\n{mask_rest(words, secrets, keep)}" for when, who, words in text.entries)
+        entries = (f"[{when}] {who}\n{words}" for when, who, words in text.entries)
         return ("\n\n".join([title, *entries]) + "\n").encode("utf-8", "backslashreplace")
 
     folder = ratchet / "sessions" / f"{date}-{session}"
-    names = "".join(f"\n- helpers/{path.stem}.md{mask_rest(mask_labelled(described(path))[0], secrets, keep)}" for path in helpers)
+    names = "".join(f"\n- helpers/{path.stem}.md{described(path)}" for path in helpers)
     files = {folder / "session.md": written(f"# Session {session}\n\nHelper agents: {len(helpers)}{names}", main)}
     files.update({folder / "helpers" / f"{path.stem}.md": written(f"# Helper agent {path.stem} of session {session}", text)
                   for path, text in helpers.items()})

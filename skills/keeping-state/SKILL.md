@@ -182,13 +182,11 @@ It updates one folder for the whole session: `session.md` (the conversation, eac
 
 **Find something in a copy.** It can hold megabytes, so do not read it yourself. Give your question and the folder to a helper agent on Sonnet (a smaller model misses details, a larger one finds hardly more); it searches `session.md` and `helpers/`, and answers with the lines word for word and their times.
 
-**Turn it on** only when the user asks for it or agrees. Say this first: everyone who can read the repo can then read the whole conversation, and the script hides the secrets that it recognizes, but no password that stands away from its label (also in a table below the word "password", or later in a list), is a plain word in a sentence or a table (`the password is sunshine`), or has under 4 characters, and nothing in a screenshot. Use it only in a private repo, and only where `.ratchet/` is its own git repo; otherwise each pull request shows the session. Then:
+**Turn it on** only when the user asks for it or agrees. Say this first: everyone who can read the repo can then read the whole conversation, and a password in it stays readable: the script hides only a few key formats and values like `PASSWORD=...`. Use it only in a private repo, and only where `.ratchet/` is its own git repo; otherwise each pull request shows the session. Then:
 
 1. Write `Session copy: on (<date>, <who>)` in CONFIG.md.
 2. Add the line `sessions/` to `.ratchet/.ignore`, so that a search in the project skips the copies.
 3. If `.ratchet/.gitignore` lets only Markdown through, add `!.ignore` and `!sessions/*/images/*` at its end.
-
-**You see a secret in a copy** → do not push. Tell the user: it has to be changed where it is used. Put `<masked>` in its place in the copy, do not save this session again, because that would write it back: take its id off the `sessions:` line, type a `decision` that says so, and go on with the full log. A commit that already holds the secret stays on this computer until the user says how to clean it.
 
 ## When to write (checklist)
 
