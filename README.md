@@ -90,7 +90,7 @@ Everything a fresh session needs lives in `.ratchet/` at the repo root:
 
 If the session dies mid-task, the cost is at most the piece that was not committed yet: the next agent reads STATE.md, verifies it against `git status` and the test suite (state is a *claim* until checked), reconciles, and continues.
 
-**Save the session, type only the why (off by default, Claude Code only).** Claude Code already records each command and its output. With `Session copy: on` in `.ratchet/CONFIG.md`, a script saves that record in `.ratchet/sessions/`, and the agent types only decisions, surprises, causes and blockers in the worklog. The script hides the secrets that it recognizes, but no password that stands away from its label or is made of plain words, and nothing in a screenshot; and everyone who can read the repo can read the whole conversation. So use it only in a private repo, and only where `.ratchet/` is its own git repo. The rules: [`keeping-state`](skills/keeping-state/SKILL.md).
+**Save the session, type only the why (off by default, Claude Code only).** Claude Code already records each command and its output. With `Session copy: on` in `.ratchet/CONFIG.md`, a script saves that record in `.ratchet/sessions/`, and the agent types only decisions, surprises, causes and blockers in the worklog. The script hides the secrets that it recognizes, but no password that stands away from its label or is a plain word in a sentence (`the password is sunshine`), and nothing in a screenshot; and everyone who can read the repo can read the whole conversation. So use it only in a private repo, and only where `.ratchet/` is its own git repo. The rules: [`keeping-state`](skills/keeping-state/SKILL.md).
 
 ## The skill catalog
 
