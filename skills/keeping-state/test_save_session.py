@@ -310,6 +310,7 @@ WITH_A_LABEL = {
     "name in brackets": (person, "Password (admin): {v}"),
     "name and password": (person, "Test credentials: admin / {v}"),
     "sentence, changed": (person, "password changed to {v}"),
+    "letters, on the next line": (lambda: chars(12, string.ascii_letters) + "aZ", "Password:\n{v}"),
     "question that goes on": (person, '"What password should I use for the test user?"="{v}"'),
     "JavaScript, pass": (no_quote, "auth: {{ user: 'svc', pass: '{v}' }}"),
     "YAML, pass": (person, "mail:\n  pass: {v}"),
@@ -378,7 +379,7 @@ class TheMask(Case):
                       "def test_password_is_required(client):", "password reset works", "key findings: 3",
                       "test_password_reset: FAILED", "test_password_reset PASSED", "key: 9ff5c9c1ab", "session 01e92ca6",
                       "docker run --user 1000:1000 app", "http://localhost:5173/@vite/client", "grep -rE 'password|api_key2' src", "PASS: test_login_v2", "pass: 12, fail: 0",
-                      "[2026-06-09-session-token 7b569ce] Add it", "[2026-06-09-secret-store 7b569ce] Add it", "password_tests: 12/12", "GET /data with a token      -> HTTP/1.1 401 Unauthorized",
+                      "[2026-06-09-session-token 7b569ce] Add it", "[2026-06-09-secret-store 7b569ce] Add it", "password_tests: 12/12", "merged session-secret-store (7b569ce)", "GET /data with a token      -> HTTP/1.1 401 Unauthorized",
                       "def test_the_secret(monkeypatch):\n    monkeypatch.setenv(1)", "grep 'proxy_pass' app/nginx2.conf",
                       "if not password:\n    raise ValueError(1)",
                       "docker run -v \"$(pwd -W)\":/app app", "the line -----BEGIN PRIVATE KEY----- starts a key", "sku_k5ph2024 is red",
@@ -409,7 +410,7 @@ class TheMask(Case):
 
     def test_a_very_long_line_does_not_stop_it(self):
         start = time.monotonic()
-        self.save(entry("user", "-" * 100_000 + "\n" + "password" * 5_000 + "\n" + '"' * 100_000))
+        self.save(entry("user", "-" * 100_000 + "\n" + "password" * 5_000 + "\n" + '"' * 100_000 + "\npassword " + "\\" * 40_000))
         self.assertLess(time.monotonic() - start, 20)
 
 

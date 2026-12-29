@@ -34,7 +34,7 @@ ANY_LABEL = r"(?:token|cookie|auth(?!or)|bearer|basic|session|key(?!board|word))
 CLOSE = r"[?\"'`*\\\]>]{0,20}"
 SET = (r"(?:\s*\[[^\]\n]{1,30}\]){0,3}\s*(?::\s*str(?:ing)?\s*=|:=|=>|[!=]={1,2}|[:=→])[*_]*\s*"
        r"(?:(?:[|>][+\-]?|```\w*)[ \t]*\n\s*)?(?:[bfrun@](?=[\"'`]))?[\[(]?")
-OPEN = r"[\"'`*\\(]*"
+OPEN = r"[\"'`*\\(]{0,20}"
 # In quotes: to the closing quote, which has as many backslashes as the opening one. Without: to the next space or quote.
 QUOTED = r"(?P<esc>\\{0,15})(?P<quote>[\"'`])((?:(?!(?<!\\)(?P=esc)(?P=quote))[^\n]){4,200})(?=(?<!\\)(?P=esc)(?P=quote))"
 START = r"(?!!\[screenshot\]|<masked|(?<=[\"'`])[,;:)\]}])"
@@ -57,7 +57,7 @@ LONG = re.compile(r"[\w+=~%\-]{16,}")
 LONG_BASE64 = re.compile(r"(?<![\w+/])[A-Za-z0-9+/]{40,}={0,2}")
 HARMLESS = re.compile(r"(?i)(?:pass(?:ed)?|fail(?:ed|ure)?|errors?|ok|skip(?:ped)?|xfail|xpass|true|false|null|none|undefined"
                       r"|required|optional|missing|invalid|empty|string|SecretStr|\d+/\d+)\W*")
-COMMIT = re.compile(r"[0-9a-f]{7,12}\W*")
+COMMIT = re.compile(r"\W?[0-9a-f]{7,12}\W*")
 NAME = re.compile(r"[a-z][a-z0-9]*(?:[._\-][a-z][a-z0-9]*)+(?:[_\-]\d{1,2})?")
 
 
@@ -135,9 +135,10 @@ def mask_labelled(text, keep=frozenset()):
         start, end = (place - match.start() for place in match.span(match.lastindex))
         if not takes(secret) or HARMLESS.fullmatch(secret) or is_an_id(secret, keep):
             return match[0]
-        if re.fullmatch(r"[0-9a-f]{7,12}\]", secret):  # git commit prints [branch 9ff5c9c]
+        after = match.end(match.lastindex)
+        if re.match(r"\(?[0-9a-f]{7,12}[\])].?$", secret + match.string[after:after + 1]):  # git commit prints [branch 9ff5c9c]
             return match[0]
-        if not is_no_word(secret) and re.search(r"[:=]\s*\n\s*$", match[0][:start]):  # the next line begins with a word
+        if re.fullmatch(r"[A-Z]?[a-z']+[.:!?]*", secret) and re.search(r"[:=]\s*\n\s*$", match[0][:start]):  # the next line begins with a word
             return match[0]
         found.update(forms(secret))
         return match[0][:start] + "<masked>" + match[0][end:]
