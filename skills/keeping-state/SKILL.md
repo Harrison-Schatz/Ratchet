@@ -180,7 +180,7 @@ python "<folder of this file>/save_session.py" "<path of .ratchet>"; <the git co
 
 It updates one folder for the whole session: `session.md` (the conversation, each command and each result, with their times), `helpers/` (one file for each helper agent) and `images/` (the screenshots). `saved: …` → go on. Anything else, also no Python → the full log, from now until a save works again, and first the evidence entries that you left out since the last save that worked. The end of the task needs its own save, after the `done` line.
 
-**Find something in a copy.** It can hold megabytes, so do not read it yourself. Give your question and the folder to a helper agent on a middle model (Sonnet in Claude Code; a smaller one misses details); it searches `session.md` and `helpers/`, and answers with the lines word for word and their times.
+**Find something in a copy.** It can hold megabytes, so do not read it yourself. Give your question and the folder to a helper agent on Sonnet (a smaller model misses details, a larger one finds hardly more); it searches `session.md` and `helpers/`, and answers with the lines word for word and their times.
 
 **Turn it on** only when the user asks for it or agrees. Say this first: everyone who can read the repo can then read the whole conversation, and the script hides the secrets that it recognizes, but no password that stands alone and nothing in a screenshot. Use it only in a private repo, and only where `.ratchet/` is its own git repo; otherwise each pull request shows the session. Then:
 
