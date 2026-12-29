@@ -2,7 +2,7 @@
 
 **Evidence-gated progress that survives interruption.**
 
-Ratchet is a software development methodology for coding agents, packaged as 27 composable skills. A ratchet moves freely forward and never slips back: each click is a verified step, and the pawl that holds it is *evidence on disk* — not the agent's memory, not the conversation, not a confident claim.
+Ratchet is a software development methodology for coding agents, packaged as 26 composable skills. A ratchet moves freely forward and never slips back: each click is a verified step, and the pawl that holds it is *evidence on disk* — not the agent's memory, not the conversation, not a confident claim.
 
 It is built on two observations:
 
@@ -23,7 +23,7 @@ ORIENT → SIZE → BUILD (tier-scaled) → VERIFY → RECORD
 
 A **typo fix** costs ~30 seconds of sizing, one fresh verification command, and a commit. No questions, no design doc, no ceremony.
 
-A **new feature touching auth** is forced to Tier 2: a confirmed brief with observable acceptance checks, a step-by-step plan-as-hypothesis, checkpointed execution where every step ends committed and recorded, an independent review (with a second reviewer pass on the auth files), an evidence-gated "done," and a retrospective that writes lessons the next session will load.
+A **new feature touching auth** is forced to Tier 2: a confirmed brief with observable acceptance checks, a short plan, a build that saves its state with every working commit, an independent review (with a second reviewer pass on the auth files), an evidence-gated "done," and a retrospective that writes lessons the next session will load.
 
 The difference between those two paths is decided by **rules, not vibes** — and a "small" task that reveals itself to be large escalates mid-flight for the cost of one log entry.
 
@@ -64,8 +64,8 @@ Each maps to a concrete, checkable mechanism — never a value statement. The fu
 | | Tier 0 — Patch | Tier 1 — Task | Tier 2 — Feature | Tier 3 — Project |
 | --- | --- | --- | --- | --- |
 | **Looks like** | typo, rename, config tweak | one subsystem, ≤~5 files, unambiguous | new components, ambiguity, new deps, or any risk surface* | multi-session, needs decomposition |
-| **Process** | just do it | Definition of Done → test-first → gate | brief → plan → checkpointed execution → review → gate → land (docs + retro in parallel) | parent brief with a milestone list → each milestone sized, then run at its own tier |
-| **Human gates** | none | none | brief approval; merge | parent brief and milestone list; each Tier 2 milestone's brief; merges |
+| **Process** | just do it | Definition of Done → test-first → gate | brief → short plan → build → review → gate → land (docs + retro in parallel) | parent brief with a milestone list → each milestone sized, then run at its own tier |
+| **Human gates** | none | none | brief approval; plan approval if you ask for thorough plans; merge | parent brief and milestone list; each Tier 2 milestone's brief; merges |
 
 \* **Risk surfaces** (any one forces minimum Tier 2): auth/authz, payments, data migration or deletion, secrets, concurrency primitives, public API contracts.
 
@@ -75,19 +75,19 @@ Everything a fresh session needs lives in `.ratchet/` at the repo root:
 
 ```
 .ratchet/
-├── STATE.md      # roster of active tasks (one row each) — id, owner, tier, phase, step, branch, pointers to its state file and worklog
+├── STATE.md      # roster of active tasks (one row each) — id, owner, tier, phase, branch, pointers to its state file and worklog
 ├── state/        # <task-id>.md — per-task snapshot (cold-resume detail), kept and marked done when the task closes
 ├── worklog/      # <task-id>.md — per-task append-only journal: sizings, decisions, surprises, evidence
 ├── review/       # <task-id>-<lens>-r<N>.md — one file per reviewer run: findings verbatim, with every disposition
 ├── LESSONS.md    # project rules earned from retrospectives, loaded at every session start
 ├── MISTAKES.md   # code mistakes that two or more tasks made, with your decision on each fix — one file for all the repos in a folder
-├── CONFIG.md     # project settings the user approved — which review standards the project follows, and `PR text reading: off` if it wants none
+├── CONFIG.md     # project settings the user approved — which review standards the project follows, `Plan: thorough` if you want to approve a detailed plan for every feature, and `PR text reading: off` if you want none
 ├── briefs/       # confirmed intent: goals, observable acceptance checks, out-of-scope lists — one file per task, and one per Tier 2 milestone
-├── plans/        # step sequences with proofs and a change log — one file per Tier 2 task or milestone
+├── plans/        # approach, risks, proof and a change log — one file per Tier 2 task or milestone
 └── issues/       # problems found developing the application and not fixed now; README.md points at the project's own tracker when one exists
 ```
 
-If the session dies mid-task, the cost is at most one step: the next agent reads STATE.md, verifies it against `git status` and the test suite (state is a *claim* until checked), reconciles, and continues.
+If the session dies mid-task, the cost is at most the piece that was not committed yet: the next agent reads STATE.md, verifies it against `git status` and the test suite (state is a *claim* until checked), reconciles, and continues.
 
 ## The skill catalog
 
@@ -98,8 +98,7 @@ Load **`using-ratchet`** first — it routes every request and makes the rest pr
 | --- | --- |
 | [`sizing-the-task`](skills/sizing-the-task/SKILL.md) | mis-sized process; the escalation escape hatch |
 | [`writing-the-brief`](skills/writing-the-brief/SKILL.md) | building the wrong thing |
-| [`planning-the-work`](skills/planning-the-work/SKILL.md) | executor ambiguity; drift |
-| [`executing-with-checkpoints`](skills/executing-with-checkpoints/SKILL.md) | context loss; silent improvisation |
+| [`planning-the-work`](skills/planning-the-work/SKILL.md) — the plan and the build | plans that drift; a crash that takes the build with it |
 | [`reviewing-the-diff`](skills/reviewing-the-diff/SKILL.md) | scope creep; late intent misses |
 | [`verifying-done`](skills/verifying-done/SKILL.md) | completion theater; scope creep at the exit |
 | [`landing-the-change`](skills/landing-the-change/SKILL.md) | work declared done but never integrated |
@@ -145,14 +144,14 @@ Skills then list under the `ratchet` source (e.g. `ratchet:sizing-the-task`), an
 Then, either way:
 
 1. Ensure `using-ratchet` loads at session start — via your harness's session hook, or by listing it first in your project instructions (`CLAUDE.md`/`AGENTS.md`).
-2. Work normally. The first task creates `.ratchet/` (blank templates for each file: `using-ratchet`, section "When setting up or standardizing Ratchet use these examples"); commit it — state that isn't pushed dies with the laptop. The first Tier 2 review asks which optional review standards the project follows (the standards and their defaults: `reviewing-the-diff`) and records your answer in `.ratchet/CONFIG.md`.
+2. Work normally. The first task creates `.ratchet/` (blank templates for each file: `skills/using-ratchet/templates/`); commit it — state that isn't pushed dies with the laptop. The first Tier 2 review asks which optional review standards the project follows (the standards and their defaults: `reviewing-the-diff`) and records your answer in `.ratchet/CONFIG.md`.
 
 There is deliberately **no dependency on hooks or tooling**: even if nothing is injected, `.ratchet/STATE.md` sitting in the repo root is discoverable by any agent that lists the directory. The methodology degrades gracefully instead of failing silently. One skill, `correct`, runs a script and needs Python 3.8 or newer.
 
 ## What Ratchet refuses to do
 
 - **Interview you about a typo.** Tier 0 exists so the spine costs seconds when the task warrants seconds.
-- **Write code twice.** Plans specify intent, files, and proof per step — never pre-written implementations.
+- **Write code twice.** Plans say the approach, the risks and the proof — never pre-written implementations.
 - **Block on theatrical approval.** Human gates sit where decisions are irreversible or intent is unknowable — not at every phase boundary.
 - **Moralize.** Gates are structural ("the claim requires the evidence line"), not rhetorical. Rules that matter are few, so they stay loud.
 - **Depend on memory** — the agent's or the model's. Disk beats conversation.
@@ -170,7 +169,7 @@ Every divergence from the original has a written reason. Every skill answers "wh
 
 ```
 METHODOLOGY.md      # the one-page manifesto — start here
-skills/             # the 27 skills (SKILL.md + optional references/; using-ratchet/templates/ holds blank .ratchet/ file templates;
+skills/             # the 26 skills (SKILL.md + optional references/; using-ratchet/templates/ holds blank .ratchet/ file templates;
                     # correct/ holds a script and its tests: python -m unittest discover -s skills/correct)
 stress-tests.md     # the five dry-run traces
 .claude-plugin/     # plugin + marketplace manifests (Claude Code install)
