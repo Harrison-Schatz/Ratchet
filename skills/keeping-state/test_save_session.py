@@ -204,6 +204,11 @@ class WhenItRuns(Case):
         self.session(entry("user", "Go"), *[entry("assistant", [call(n, "Bash", command="ls")]) for n in range(5)])
         self.assert_not_saved(self.run_script(str(self.ratchet)), "no results")
 
+    def test_a_helper_whose_first_calls_still_run_does_not_stop_it(self):
+        self.session(entry("user", "Go"), entry("assistant", [call(1, "Bash", command="ls")]), entry("user", [result(1, "a.txt")]))
+        self.session(entry("user", "Go"), *[entry("assistant", [call(n, "Bash", command="ls")]) for n in range(5)], name=f"{ID}/subagents/agent-a1.jsonl")
+        self.assertIn("1 helper agents", (self.save(), self.said)[1])
+
     def test_a_helper_in_a_format_that_it_does_not_know_is_not_saved(self):
         self.session(entry("user", "Go"))
         self.session(*[{"kind": "a new format"}] * 5, name=f"{ID}/subagents/agent-a1.jsonl")
@@ -301,6 +306,17 @@ WITH_A_LABEL = {
     "Markdown, table row": (person, "| Password | {v} |"),
     "question and answer": (person, '"What is the test password?"="{v}"'),
     "sentence, for whom": (person, "the password for svc is now: {v}"),
+    "sentence, for whom, longer": (person, "The password for the admin user is {v}"),
+    "name in brackets": (person, "Password (admin): {v}"),
+    "name and password": (person, "Test credentials: admin / {v}"),
+    "sentence, changed": (person, "password changed to {v}"),
+    "question that goes on": (person, '"What password should I use for the test user?"="{v}"'),
+    "JavaScript, pass": (no_quote, "auth: {{ user: 'svc', pass: '{v}' }}"),
+    "YAML, pass": (person, "mail:\n  pass: {v}"),
+    "SQL Server": (person, "CREATE LOGIN svc WITH PASSWORD = N'{v}'"),
+    "PowerShell, secure string, options first": (no_quote, 'ConvertTo-SecureString -AsPlainText "{v}" -Force'),
+    "secret store": (person, 'gh secret set DB_PASSWORD --body "{v}"'),
+    "Python, set": (no_quote, "user.set_password('{v}')"),
 }
 KNOWN_FORMAT = {
     "Atlassian": (lambda: "ATATT3x" + chars(180, LETTERS + "-_") + "=" + chars(8, "0123456789ABCDEF"), "{v}"),
@@ -361,7 +377,10 @@ class TheMask(Case):
                       "app/features/health/test_token_expiry.py:31", "session: the first one of the day", "2026-06-09-oauth-login",
                       "def test_password_is_required(client):", "password reset works", "key findings: 3",
                       "test_password_reset: FAILED", "test_password_reset PASSED", "key: 9ff5c9c1ab", "session 01e92ca6",
-                      "docker run --user 1000:1000 app", "http://localhost:5173/@vite/client", "grep -rE 'password|api_key2' src",
+                      "docker run --user 1000:1000 app", "http://localhost:5173/@vite/client", "grep -rE 'password|api_key2' src", "PASS: test_login_v2", "pass: 12, fail: 0",
+                      "[2026-06-09-session-token 7b569ce] Add it", "[2026-06-09-secret-store 7b569ce] Add it", "password_tests: 12/12", "GET /data with a token      -> HTTP/1.1 401 Unauthorized",
+                      "def test_the_secret(monkeypatch):\n    monkeypatch.setenv(1)", "grep 'proxy_pass' app/nginx2.conf",
+                      "if not password:\n    raise ValueError(1)",
                       "docker run -v \"$(pwd -W)\":/app app", "the line -----BEGIN PRIVATE KEY----- starts a key", "sku_k5ph2024 is red",
                       "proxy_pass http://127.0.0.1:8083;", "OAUTH2_PROXY_COOKIE_NAME: _shop_oauth2", 'SECRET_HEADER = "X-Shop-Proxy"'):
             with self.subTest(words):
@@ -376,6 +395,13 @@ class TheMask(Case):
     def test_a_name_in_the_code_is_not_hidden_everywhere(self):
         saved = self.save(entry("user", "test_password_v2=test_login_2"), entry("user", "later test_login_2 failed"))
         self.assertIn("later test_login_2 failed", saved)
+
+    def test_a_password_with_brackets_is_hidden_everywhere(self):
+        saved = self.save(entry("user", "DB_PASSWORD=Kd9(Lq82Zz)x7"), entry("user", "I typed Kd9(Lq82Zz)x7 there"))
+        self.assertNotIn("Lq82Zz", saved)
+
+    def test_an_odd_character_in_a_secret_does_not_stop_it_or_show_it(self):
+        self.assertNotIn("Lq82Zz", self.save(entry("user", '{"password": "Kd92\ud83dLq82Zz"}')) + self.said)
 
     def test_a_secret_inside_a_longer_one_does_not_show_the_rest(self):
         saved = self.save(entry("user", "API_KEY=a8Kq2LzP9x"), entry("user", "then a8Kq2LzP9xWm4Tq1Zr5Vb came"))

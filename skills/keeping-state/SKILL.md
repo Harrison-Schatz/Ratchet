@@ -175,20 +175,20 @@ passed @ 4be2f7d: suite, lint, scope, checks 1-5; runs: sessions/2026-06-09-7c1f
 **Save** each time you write the state file, after the write, in the same command that commits your records (`python3` where there is no `python`):
 
 ```bash
-python "<folder of this file>/save_session.py" "<path of .ratchet>" && git -C "<path of .ratchet>" add "sessions/*<your session id>/*"; <the git command that commits your task's files>
+python "<folder of this file>/save_session.py" "<path of .ratchet>"; git -C "<path of .ratchet>" add "sessions/*<session id>/*"; <the git commands that add your task's files and commit>
 ```
 
-It updates one folder for the whole session: `session.md` (the conversation, each command and each result, with their times), `helpers/` (one file for each helper agent) and `images/` (the screenshots). `saved: …` → go on. Anything else, also no Python → the full log, from now until a save works again, and first the evidence entries that you left out since the last save that worked.
+It updates one folder for the whole session: `session.md` (the conversation, each command and each result, with their times), `helpers/` (one file for each helper agent) and `images/` (the screenshots). To save another session, add its id after the path. Commit without naming files, or name the copy too: a copy that stays staged goes into the next agent's commit. `saved: …` → go on. Anything else, also no Python → the full log, from now until a save works again, and first the evidence entries that you left out since the last save that worked.
 
 **Find something in a copy.** It can hold megabytes, so do not read it yourself. Give your question and the folder to a helper agent on Sonnet (a smaller model misses details, a larger one finds hardly more); it searches `session.md` and `helpers/`, and answers with the lines word for word and their times.
 
-**Turn it on** only when the user asks for it or agrees. Say this first: everyone who can read the repo can then read the whole conversation, and the script hides the secrets that it recognizes, but no password that stands away from its label or is an ordinary word, and nothing in a screenshot. Use it only in a private repo, and only where `.ratchet/` is its own git repo; otherwise each pull request shows the session. Then:
+**Turn it on** only when the user asks for it or agrees. Say this first: everyone who can read the repo can then read the whole conversation, and the script hides the secrets that it recognizes, but no password that stands away from its label (also in a table below the word "password", or later in a list), is made of plain words, or has under 4 characters, and nothing in a screenshot. Use it only in a private repo, and only where `.ratchet/` is its own git repo; otherwise each pull request shows the session. Then:
 
 1. Write `Session copy: on (<date>, <who>)` in CONFIG.md.
 2. Add the line `sessions/` to `.ratchet/.ignore`, so that a search in the project skips the copies.
 3. If `.ratchet/.gitignore` lets only Markdown through, add `!.ignore` and `!sessions/*/images/*` at its end.
 
-**You see a secret in a copy** → do not push. Tell the user: it has to be changed where it is used. Put `<masked>` in its place in the copy, do not save this session again (that would write it back), and go on with the full log. A commit that already holds the secret stays on this computer until the user says how to clean it.
+**You see a secret in a copy** → do not push. Tell the user: it has to be changed where it is used. Put `<masked>` in its place in the copy, do not save this session again, because that would write it back: take its id off the `sessions:` line, type a `decision` that says so, and go on with the full log. A commit that already holds the secret stays on this computer until the user says how to clean it.
 
 ## When to write (checklist)
 
@@ -208,7 +208,7 @@ It updates one folder for the whole session: `session.md` (the conversation, eac
 | Finding triaged | its `→ disposition:` line in the review record that holds it, `review/<task-id>-<lens>-r<N>.md` (mechanics: `reviewing-the-diff`) |
 | Gate passed, change landed | worklog `done`; row leaves roster; task state file: phase `done`, and it stays. A milestone: `landing-the-change` Step 3 |
 
-Tier 0 writes only the first and last rows above; its one worklog entry is the `done` line, with its evidence. When it lands as a direct commit, the close rides in that same commit, so no file names the SHA. A Tier 0 milestone also gets its sizing entry and state file updates, and `landing-the-change` Step 3 replaces the close: the Tier 3 task stays open while milestones are left. A Tier 0 change that lands through a PR also gets the record of its text reading, if one runs (`landing-the-change` Step 2).
+Tier 0 writes only the first and last rows above, and saves the session if the setting is on; its one worklog entry is the `done` line, with its evidence. When it lands as a direct commit, the close rides in that same commit, so no file names the SHA. A Tier 0 milestone also gets its sizing entry and state file updates, and `landing-the-change` Step 3 replaces the close: the Tier 3 task stays open while milestones are left. A Tier 0 change that lands through a PR also gets the record of its text reading, if one runs (`landing-the-change` Step 2).
 
 ## Rationalization check
 

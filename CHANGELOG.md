@@ -2,6 +2,15 @@
 
 Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated ISO 8601.
 
+## 0.12.0 — 2026-12-29
+
+### Added
+- In Claude Code, a small script can now save each session in `.ratchet/sessions/`, as readable text with the sessions of its helper agents and its screenshots. (#22)
+- It is off until you put `Session copy: on` in `.ratchet/CONFIG.md`, because everyone who can read the repository can then read the whole conversation; `keeping-state` says what to check first. (#22)
+- The copy now hides the passwords and keys that the script recognizes, but no password that stands away from its label or is made of plain words, and nothing in a screenshot. (#22)
+- With the setting on, the agent now writes a shorter log: decisions, surprises and blockers, and one line for the final check. The output of its commands is in the saved session. (#22)
+- With the setting on, an agent that resumes a task now first saves the session that stopped, and reads how it ended. (#22)
+
 ## 0.11.0 — 2026-12-28
 
 ### Added

@@ -9,7 +9,7 @@ A fix you can't explain is a coin flip wearing a confidence interval. The rule: 
 
 **Prevents:** failure mode #6 (confident wrong fixes — patches that mask, shotgun debugging that thrashes).
 
-With the short log (`keeping-state` > The session copy), what the steps below send to the worklog goes in your messages, which the copy holds; the worklog gets one `decision` entry with the cause.
+With the short log (`keeping-state` > The session copy), what Steps 1 to 4 send to the worklog goes in your messages, which the copy holds; the worklog gets one `decision` entry with the cause, the fix and its commit.
 
 ## Step 1 — Reproduce before anything
 
