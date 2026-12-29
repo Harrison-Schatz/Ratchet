@@ -377,7 +377,7 @@ class TheMask(Case):
         for words in ("142 passed, 0 failed in 12.31s", "commit 9ff5c9c on main", "The password field is empty", "the token expires after 3600 seconds",
                       "app/features/health/test_token_expiry.py:31", "session: the first one of the day", "2026-06-09-oauth-login",
                       "def test_password_is_required(client):", "password reset works", "key findings: 3",
-                      "test_password_reset: FAILED", "test_password_reset PASSED", "key: 9ff5c9c1ab", "session 01e92ca6",
+                      "test_password_reset: FAILED", "test_password_reset PASSED", "key: 9ff5c9c1ab", "session 5e0c7c1e",
                       "docker run --user 1000:1000 app", "http://localhost:5173/@vite/client", "grep -rE 'password|api_key2' src", "PASS: test_login_v2", "pass: 12, fail: 0",
                       "[2026-06-09-session-token 7b569ce] Add it", "[2026-06-09-secret-store 7b569ce] Add it", "password_tests: 12/12", "merged session-secret-store (7b569ce)", "GET /data with a token      -> HTTP/1.1 401 Unauthorized",
                       "def test_the_secret(monkeypatch):\n    monkeypatch.setenv(1)", "grep 'proxy_pass' app/nginx2.conf",
