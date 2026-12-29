@@ -5,9 +5,10 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 ## 0.12.0 — 2026-12-29
 
 ### Added
-- In Claude Code, a small script can now save each session in `.ratchet/sessions/`, as readable text with the sessions of its helper agents and its screenshots. (#22)
+- In Claude Code, a small script can now copy each session's own file, and those of its helper agents, to `.ratchet/sessions/` when a task starts and when it ends. (#22)
 - It is off until you put `Session copy: on` in `.ratchet/CONFIG.md`, because everyone who can read the repository can then read the whole conversation; the skill `keeping-state` says what to check first. (#22)
 - A password in the conversation stays readable in the copy, because the script hides only a few key formats and values like `PASSWORD=...`. (#22)
+- The copies are big, 100 MB or more for a long session, and GitHub refuses a file over 100 MB. (#22)
 - With the setting on, the agent now leaves its commands and their results out of the task log, because the saved session holds them; only the result of the final check, and tests that failed before it began, still go in. (#22)
 - With the setting on, an agent that resumes a task now first saves the session that stopped, and reads how it ended. (#22)
 
