@@ -18,7 +18,7 @@ roster, or there's exactly one active row. Then, in order:
 3. That task's brief and plan, and its parent brief if it has one (pointers in its state file), including the plan's **change log**.
 4. The task's worklog file `.ratchet/worklog/<task-id>.md` — decisions and surprises are context the plan alone won't give you.
 5. Its review records `.ratchet/review/<task-id>-*.md` — bare findings are the work left; a `FIXED @` line records what was true at that commit, so re-check it against HEAD before trusting it.
-6. `.ratchet/CONFIG.md` says `Session copy: on` → read `keeping-state` > The session copy. Save the last session on the state file's `sessions:` line that is not yours with the command there, and commit that copy. Then print with a small script ("Find something in a copy" there says how) its last 30 texts, commands and results, each cut to 500 characters, and its last edit in full: they show what it was doing when it stopped. It cannot be saved → what neither the worklog nor a copy proves, run again.
+6. `.ratchet/CONFIG.md` says `Session copy: on` → read `keeping-state` > The session copy. Save the last session on the state file's `sessions:` line that is not yours with the command there, and commit that copy. Then print with a small script ("Find something in a copy" there says how) its last 30 texts, commands and results, each cut to 500 characters, and its last edit in full: they show what it was doing when it stopped. Your own session id and your own first save come in Step 3, with the state file. It cannot be saved → what neither the worklog nor a copy proves, run again.
 
 ## Step 2 — Verify reality matches the record
 
