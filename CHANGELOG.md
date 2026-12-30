@@ -6,7 +6,7 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 
 ### Changed
 - With `Session copy: on`, the saved sessions now go to a git branch of their own, `ratchet-sessions`; before, they went in with the task records. (#23)
-- The agent now saves its session with each commit, and pushes the branch when it stops; before, it saved only at the start and the end of a task. (#23)
+- The agent now saves its session with each commit, and pushes the branch when the task is finished or waits for you; before, it saved only at the start and the end of a task. (#23)
 - With `Session copy: on`, each task's state file must now say which sessions worked on it, when, and what they did, and the agent cannot close the task without that; before, it held only the session's id. (#23)
 - If you already turned the setting on, no session is saved until you set up the new branch; the skill `keeping-state` has the steps under "Turn it on". (#23)
 - Until then, the agent writes each command and its result in the task's log again, as it does with the setting off. (#23)
