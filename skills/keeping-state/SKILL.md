@@ -80,7 +80,7 @@ tier: 2
 phase: executing          # sizing|briefing|planning|executing|verifying|landing|retro|done
 branch: 2026-06-09-oauth-login
 owned paths: src/auth/**, tests/auth/**
-sessions:                 # only with `Session copy: on`, and then never empty (The session copy)
+sessions:                 # only with `Session copy: on` (The session copy)
 - 7c1f0a52-3d1e-4b7a-9a55-0c4be2f7d810 | 2026-06-09 14:30 to now | login route, callback, token refresh
 
 ## Done
@@ -162,30 +162,24 @@ Claude Code already records each command and its output. With the line `Session 
 | Log | When | You type |
 |---|---|---|
 | **Full** | the line is missing or says `off`, or the last save of your own session did not say `saved` | every entry in this file |
-| **Short** | the line says `on`, and the last save of your own session said `saved` | every entry except `evidence`; of those only the gate line, and at the baseline the names of the tests that already fail |
+| **Short** | the line says `on`, and the last save of your own session said `saved` | every entry except `evidence`; of those only the gate line, and at the baseline the names of the tests that already fail, or `none` |
 
-**This holds also where another skill asks for `evidence`:** a working commit, a review fix, a docs sync. Run the proof as always; the copy holds the command and its output. The cause of a bug is a `decision` entry: the cause, the fix, its commit. The gate line says what passed, on which commit, and where the runs are (Tier 0 has no gate line; its `done` line has the proof):
+**This holds also where another skill asks for `evidence`:** a working commit, a review fix, a docs sync. Run the proof as always; the copy holds the command and its output. It does not hold your thinking: an option that you rejected, and why, is lost if your `decision` entry does not name it. The cause of a bug is a `decision` entry: the cause, the fix, its commit. The gate line says what passed, on which commit, and where the runs are (Tier 0 has no gate line; its `done` line has the proof):
 
 ```markdown
 ## [2026-06-09 17:10] 2026-06-09-oauth-login — evidence (gate, T2)
 passed @ 4be2f7d: suite, lint, scope, checks 1-5; runs: sessions/7c1f0a52-3d1e-4b7a-9a55-0c4be2f7d810.jsonl, 16:58 to 17:09
 ```
 
-**Name the session, always.** A later agent finds your work only through the `sessions:` lines of the state file; without them, `verifying-done` does not pass. When you claim or resume a task, add a line at the end, before you change anything: your session id (`echo $CLAUDE_CODE_SESSION_ID`, in PowerShell `$env:CLAUDE_CODE_SESSION_ID`), the local time, `to now`, and what you will do. When you stop, for whatever reason, put the time in place of `now` and write what the session did:
+**Name the session, always.** A later agent finds your work only through the `sessions:` lines of the state file; without them, `verifying-done` does not pass. When you claim or resume a task, or go on with it after a stop, add a line at the end, before you change anything: your session id (`echo $CLAUDE_CODE_SESSION_ID`, in PowerShell `$env:CLAUDE_CODE_SESSION_ID`), the local date and time, `to now`, and what you will do. Whenever you stop, put the time in place of `now` (`to 17:15`; on another day with its date), and write what the session did: `login route and callback, review round 1`.
 
-```markdown
-sessions:
-- 7c1f0a52-3d1e-4b7a-9a55-0c4be2f7d810 | 2026-06-09 14:30 to 17:15 | login route and callback, review round 1
-- b20e9d14-86f7-4f0e-a1c3-5d9a7e6b3c21 | 2026-06-10 08:05 to now | token refresh, logout
-```
-
-**Save with each commit:** right after you name the session, which shows that it works; with each working commit; and after your last record before you stop. The last one gets `--push`: the task is closed, blocked, or waits for a merge.
+**Save with each commit:** right after you name the session, which shows that it works; after each working commit and the commit of your records; and after your last record, whenever you stop. That last one gets `--push`. Push your records then too, if they have a remote: nobody finds a session without the state file that names it.
 
 ```bash
-python "<folder of this file>/save_session.py" "<path of .ratchet>"            # python3 where there is no python; at the stop, add --push
+python "<folder of this file>/save_session.py" "<path of .ratchet>"            # python3 where there is no python; when you stop, add --push
 ```
 
-It copies Claude Code's file `<session id>.jsonl` (the conversation with each command and result) and the folder `<session id>/` (the helper agents and the long results), and commits them in `sessions/`, a git repository of its own on the branch `ratchet-sessions`. Your records and the project's code are not touched. To save another session, add its id after the path. The first save of a long session can take minutes, so give the command 10; later ones take seconds.
+It copies Claude Code's file `<session id>.jsonl` (the conversation with each command and result) and the folder `<session id>/` (the helper agents and the long results), and commits them in `sessions/`, a git repository of its own on the branch `ratchet-sessions`. To save another session, add its id after the path. The first save of a long session can take minutes, so give the command 10; later ones take seconds.
 
 - `saved: …` → go on.
 - `not pushed: …` → the copy is safe on this computer. Go on, and tell the user what git said.
@@ -203,10 +197,10 @@ It copies Claude Code's file `<session id>.jsonl` (the conversation with each co
    git -C "<path of .ratchet>/sessions" remote add origin <address>
    ```
    The remote already has the branch (a second computer) → instead `git clone --single-branch -b ratchet-sessions <address> "<path of .ratchet>/sessions"`.
-2. Add `/sessions/` as the last line of `.ratchet/.gitignore`, and take out `!sessions/**` if it is there.
+2. Add `/sessions/` as the last line of `.ratchet/.gitignore`.
 3. In each clone of that repo that you have, the code and the records, keep the sessions out of a fetch: `git config --add remote.origin.fetch '^refs/heads/ratchet-sessions'`.
 4. Write `Session copy: on (<date>, <who>)` in CONFIG.md, and commit both files with your records.
-5. Save your session with `--push`. It must say `saved` and `pushed` (or `no remote`).
+5. Save your session with `--push`. It must say `saved` and `pushed`, or that there is no remote.
 
 ## When to write (checklist)
 
@@ -218,9 +212,8 @@ It copies Claude Code's file `<session id>.jsonl` (the conversation with each co
 | Milestone sized or split | worklog `sizing (M<N>)` or `escalation (M<N>)`; task state file: phase, pointers, next action |
 | Brief approved / plan written | task state file + roster row: phase change; the brief's or plan's path in the state file |
 | Build started | task state file + roster row: phase, branch; in the state file also Left and next action |
-| Working commit during a build | worklog `evidence` (full log only); task state file: Done, Left, next action |
+| Working commit during a build | worklog `evidence` (full log only); task state file: Done, Left, next action; with `Session copy: on`, then the save |
 | Task claimed or resumed, with `Session copy: on` | your line under `sessions:` in the state file, then the first save (The session copy) |
-| Working commit, with `Session copy: on` | the save |
 | You stop (closed, blocked, waiting for a merge), with `Session copy: on` | the end and the result on your `sessions:` line, then the save with `--push` |
 | Non-obvious choice made | worklog `decision` (one line: what + why) |
 | Reality contradicted an assumption | worklog `surprise` (then `replanning-on-surprise`) |
@@ -228,7 +221,7 @@ It copies Claude Code's file `<session id>.jsonl` (the conversation with each co
 | Finding triaged | its `→ disposition:` line in the review record that holds it, `review/<task-id>-<lens>-r<N>.md` (mechanics: `reviewing-the-diff`) |
 | Gate passed, change landed | worklog `done`; row leaves roster; task state file: phase `done`, and it stays. A milestone: `landing-the-change` Step 3 |
 
-Tier 0 writes only the first and last rows above, and with `Session copy: on` its `sessions:` line, already with its end, and one save with `--push` after them; its one worklog entry is the `done` line, with its evidence. When it lands as a direct commit, the close rides in that same commit, so no file names the SHA. A Tier 0 milestone also gets its sizing entry and state file updates, and `landing-the-change` Step 3 replaces the close: the Tier 3 task stays open while milestones are left. A Tier 0 change that lands through a PR also gets the record of its text reading, if one runs (`landing-the-change` Step 2).
+Tier 0 writes only the first and last rows above, and with `Session copy: on` one save with `--push` after them; its one worklog entry is the `done` line, with its evidence. When it lands as a direct commit, the close rides in that same commit, so no file names the SHA. A Tier 0 milestone also gets its sizing entry and state file updates, and `landing-the-change` Step 3 replaces the close: the Tier 3 task stays open while milestones are left. A Tier 0 change that lands through a PR also gets the record of its text reading, if one runs (`landing-the-change` Step 2).
 
 ## Rationalization check
 

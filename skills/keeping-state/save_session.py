@@ -10,9 +10,9 @@ values like PASSWORD=... are hidden.
 import gzip
 import os
 import re
+import sqlite3
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 PART, LONGEST_LINE = 5_000_000, 45_000_000
@@ -30,29 +30,27 @@ def copy_file(source, copy):
     def part(number):
         return copy.with_name(f"{copy.name}.{number:03}.gz")
 
-    changed = source.stat().st_mtime_ns
-    if part(0).exists() and part(0).stat().st_mtime_ns == changed:
+    now = source.stat()  # what comes after this moment is for the next save
+    if part(0).exists() and part(0).stat().st_mtime_ns == now.st_mtime_ns:
         return
     copy.parent.mkdir(parents=True, exist_ok=True)
     with source.open("rb") as file:
         number = 0
-        while (data := file.read(PART) + file.readline(LONGEST_LINE)) or number == 0:
+        while file.tell() < now.st_size or number == 0:
+            data = file.read(min(PART, now.st_size - file.tell()))
+            data += file.readline(min(LONGEST_LINE, now.st_size - file.tell()))
             if not part(number + 1).exists():
                 words = mask(data.decode("utf-8", "surrogateescape"))
                 part(number).write_bytes(gzip.compress(words.encode("utf-8", "surrogateescape"), 6, mtime=0))
             number += 1
-    os.utime(part(0), ns=(changed, changed))
+    os.utime(part(0), ns=(now.st_mtime_ns, now.st_mtime_ns))
 
 
 def git(folder, *args):
-    for _ in range(120):
-        done = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
-        if done.returncode == 0:
-            return done.stdout.strip()
-        if not re.search("lock|already running", done.stderr):
-            break
-        time.sleep(0.5)  # another agent saves in this folder
-    raise OSError(f"git {args[0]}: {(done.stderr or done.stdout).strip()}")
+    done = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if done.returncode:
+        raise OSError(f"git {args[0]}: {(done.stderr or done.stdout).strip()}")
+    return done.stdout.strip()
 
 
 def save(ratchet, session):
@@ -61,33 +59,45 @@ def save(ratchet, session):
     if not source:
         raise OSError(f"no session file for '{session}' in {projects}")
     copies = ratchet / "sessions"
-    if not (copies / ".git").exists():
-        raise OSError(f"{copies} is not a git repository of its own (keeping-state > The session copy > Turn it on)")
     for path in [source, *(path for path in source.with_suffix("").rglob("*") if path.is_file())]:
         copy_file(path, copies / path.relative_to(source.parent))
     mine = "--", f"{session}[./]*"
     git(copies, "add", *mine)
     if git(copies, "status", "--porcelain", *mine):
-        git(copies, "commit", "-q", "-m", f"session {session}", *mine)
-    return f"saved: sessions/{session}.jsonl"
+        git(copies, "-c", "gc.auto=300", "commit", "-q", "-m", f"session {session}", *mine)
 
 
 def push(copies):
-    if not git(copies, "remote"):
-        return "no remote, so the copy is only on this computer"
-    git(copies, "gc", "-q")
-    git(copies, "push", "-q", "origin", "HEAD")
-    return "pushed"
+    try:
+        git(copies, "push", "-q", "origin", "ratchet-sessions")
+    except OSError:  # another computer has pushed
+        git(copies, "pull", "-q", "--no-rebase", "--no-edit", "origin", "ratchet-sessions")
+        git(copies, "push", "-q", "origin", "ratchet-sessions")
+
+
+def main(ratchet, session):
+    copies = ratchet / "sessions"
+    if not (copies / ".git").is_dir():
+        sys.exit(f"not saved: {copies} is not a git repository of its own (keeping-state > The session copy > Turn it on)")
+    try:
+        # One save at a time in this folder; the lock goes away with its process.
+        lock = sqlite3.connect(copies / ".git" / "save_session.lock", timeout=500, isolation_level=None)
+        lock.execute("BEGIN EXCLUSIVE")
+        save(ratchet, session)
+    except (OSError, sqlite3.Error) as error:
+        sys.exit(f"not saved: {error}")
+    print(f"saved: sessions/{session}.jsonl")
+    if "--push" in sys.argv:
+        try:
+            if git(copies, "remote"):
+                push(copies)
+                print("pushed")
+            else:
+                print("no remote, so the copy is only on this computer")
+        except OSError as error:
+            sys.exit(f"not pushed: {error}")
 
 
 if __name__ == "__main__":
     words = [word for word in sys.argv[1:] if word != "--push"]
-    try:
-        print(save(Path(words[0]), words[1] if len(words) > 1 else os.environ.get("CLAUDE_CODE_SESSION_ID", "")))
-    except OSError as error:
-        sys.exit(f"not saved: {error}")
-    if "--push" in sys.argv:
-        try:
-            print(push(Path(words[0]) / "sessions"))
-        except OSError as error:
-            sys.exit(f"not pushed: {error}")
+    main(Path(words[0]), words[1] if len(words) > 1 else os.environ.get("CLAUDE_CODE_SESSION_ID", ""))

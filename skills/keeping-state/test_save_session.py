@@ -75,6 +75,37 @@ class SaveSession(unittest.TestCase):
         self.assertEqual(self.joined(f"{ID}/tool-results/a.bin"), b"x" * 500)
         self.assertEqual(len(list((self.copies / ID / "tool-results").iterdir())), 7)
 
+    def test_lines_that_come_during_a_save_are_in_the_next_one(self):
+        path, hide = self.project / f"{ID}.jsonl", save_session.mask
+
+        def slow(text):
+            with path.open("ab") as file:
+                file.write(b"a bird comes while the save runs\n")
+            return hide(text)
+
+        path.write_bytes(b"robin\n" * 20)
+        with mock.patch.dict(os.environ, self.env), mock.patch.multiple(save_session, PART=50, LONGEST_LINE=40):
+            for _ in range(5):
+                with mock.patch.object(save_session, "mask", slow):
+                    save_session.save(self.ratchet, ID)
+            save_session.save(self.ratchet, ID)
+        self.assertEqual(self.joined(f"{ID}.jsonl"), path.read_bytes())
+
+    def test_two_computers_push_to_one_branch(self):
+        far, second = self.home / "far.git", self.home / "wrens" / ".ratchet"
+        git(self.home, "init", "-q", "--bare", str(far))
+        git(self.copies, "remote", "add", "origin", str(far))
+        for agent in ("agent-1", "agent-2", "agent-3"):
+            self.write(f"{agent}.jsonl", agent.encode())
+        self.assertIn("pushed", self.run_script(self.ratchet, "agent-1", "--push").stdout)
+        second.mkdir(parents=True)
+        git(second, "clone", "-q", "-b", "ratchet-sessions", str(far), "sessions")
+        self.assertIn("pushed", self.run_script(second, "agent-2", "--push").stdout)
+        done = self.run_script(self.ratchet, "agent-3", "--push")
+        self.assertEqual((done.returncode, done.stdout.split("\n")[1]), (0, "pushed"), done.stderr)
+        self.assertEqual(git(far, "ls-tree", "--name-only", "ratchet-sessions").split("\n"), [f"agent-{n}.jsonl.000.gz" for n in (1, 2, 3)])
+        self.assertTrue((self.copies / "agent-2.jsonl.000.gz").exists())
+
     def test_nothing_new_is_saved_too_and_a_save_by_id_works(self):
         self.write(f"{ID}.jsonl", b"one\n")
         first = self.run_script(self.ratchet, ID, running="another")
