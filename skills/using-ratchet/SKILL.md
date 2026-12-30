@@ -15,7 +15,7 @@ Read `.ratchet/STATE.md` (the active tasks) and `.ratchet/LESSONS.md` (this proj
 
 - A task there is yours, or the user names one → `resuming-work` takes over. Stop here.
 - Other tasks belong to other agents: stay out of their owned paths (`keeping-state`) and go on.
-- `.ratchet/CONFIG.md` says `Session copy: on` → read `keeping-state` > The session copy before you write a record: you type less, and save the session at the start and the end of the task.
+- `.ratchet/CONFIG.md` says `Session copy: on` → read `keeping-state` > The session copy before you write a record: you type less, name your session in the state file, and save it with each commit.
 
 ## 2. Route
 
@@ -45,6 +45,7 @@ Size before you ask a clarifying question, and even for a typo: it takes under a
 - A design choice needs something to look at or try → `prototyping-to-decide`
 - A problem will not be fixed now → `writing-the-issue`
 - Work splits across agents → `delegating-to-agents`
+- The user wants the session copy on → `keeping-state` > The session copy
 - "Update the docs" → `syncing-the-docs`; "what shipped?", release notes → `writing-the-changelog`
 
 Only the user starts `correct` (`/ratchet:correct`). When a mistake comes back after its lesson, tell the user that it exists: it finds the code mistakes that two or more tasks made.

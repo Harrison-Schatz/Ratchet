@@ -10,7 +10,8 @@ branch: <branch name>
 owned paths: <repo-relative glob>, <repo-relative glob>
 worktree: <checkout path>                      <!-- optional: separate checkout -->
 stack: <running-env label, host:port or url>   <!-- optional: dev environment -->
-sessions: <session id>, <session id>           <!-- only with `Session copy: on` -->
+sessions:                                      <!-- only with `Session copy: on`: one line for each session that worked on the task -->
+- <session id> | <YYYY-MM-DD HH:MM> to <now | HH:MM, with the date if it is another day> | <what it did>
 PR: <url>                                      <!-- optional: once opened -->
 
 ## Done                                        <!-- not at Tier 0 -->
