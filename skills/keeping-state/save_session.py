@@ -83,18 +83,21 @@ def save(copies, session):
     for path in [source, *(files_in(folder) if folder.is_dir() else [])]:
         copy_file(path, whole(copies) / path.relative_to(source.parent), copies / ".git" / "part.tmp")
     mine = "--", f"{session}[./]*"
-    git(copies, "add", *mine)
+    git(copies, "add", "-f", *mine)  # -f: also what the user's own ignore rules match
     if git(copies, "status", "--porcelain", *mine):
         git(copies, "commit", "-q", "-m", f"session {session}", *mine)
 
 
 def push(copies):
+    """First bring in what other computers have pushed."""
+    if git(copies, "ls-remote", "--heads", "origin", "ratchet-sessions"):
+        try:
+            git(copies, "pull", "-q", "--no-rebase", "--no-edit", "--allow-unrelated-histories", "origin", "ratchet-sessions")
+        except OSError:
+            git(copies, "reset", "-q", "--merge")  # a half-finished merge would stop every later save
+            raise
     git(copies, "gc", "-q")
-    try:
-        git(copies, "push", "-q", "origin", "ratchet-sessions")
-    except OSError:  # another computer has pushed
-        git(copies, "pull", "-q", "--no-rebase", "--no-edit", "origin", "ratchet-sessions")
-        git(copies, "push", "-q", "origin", "ratchet-sessions")
+    git(copies, "push", "-q", "origin", "HEAD:refs/heads/ratchet-sessions")
 
 
 def main(copies, session):

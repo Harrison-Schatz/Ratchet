@@ -127,13 +127,22 @@ class SaveSession(unittest.TestCase):
         for agent in ("agent-1", "agent-2", "agent-3"):
             self.write(f"{agent}.jsonl", agent.encode())
         self.assertIn("pushed", self.run_script(self.ratchet, "agent-1", "--push").stdout)
-        second.mkdir(parents=True)
-        git(second, "clone", "-q", "-b", "ratchet-sessions", str(far), "sessions")
+        git(self.home, "init", "-q", "-b", "ratchet-sessions", str(second / "sessions"))  # set up without a look at the remote
+        git(second / "sessions", "remote", "add", "origin", str(far))
         self.assertIn("pushed", self.run_script(second, "agent-2", "--push").stdout)
         done = self.run_script(self.ratchet, "agent-3", "--push")
         self.assertEqual((done.returncode, done.stdout.split("\n")[1]), (0, "pushed"), done.stderr)
         self.assertEqual(git(far, "ls-tree", "--name-only", "ratchet-sessions").split("\n"), [f"agent-{n}.jsonl.000.gz" for n in (1, 2, 3)])
         self.assertTrue((self.copies / "agent-2.jsonl.000.gz").exists())
+
+        self.write("agent-1.jsonl", b"the same session, longer")
+        self.assertIn("pushed", self.run_script(self.ratchet, "agent-1", "--push").stdout)
+        self.write("agent-1.jsonl", b"the same session, changed on the other computer")
+        done = self.run_script(second, "agent-1", "--push")
+        self.assertEqual((done.returncode, done.stderr.startswith("not pushed: ")), (1, True), done.stderr)
+        self.write("agent-2.jsonl", b"a later save still works")
+        self.assertEqual(self.run_script(second, "agent-2").returncode, 0)
+        self.assertEqual(git(second / "sessions", "status", "--porcelain"), "")
 
     def test_nothing_new_is_saved_too_and_a_save_by_id_works(self):
         self.write(f"{ID}.jsonl", b"one\n")
@@ -172,6 +181,25 @@ class SaveSession(unittest.TestCase):
         done = self.run_script(self.ratchet, "--push")
         self.assertEqual((done.returncode, done.stdout.split("\n")[1]), (0, "pushed"), done.stderr)
         self.assertEqual(git(far, "rev-parse", "ratchet-sessions"), git(self.copies, "rev-parse", "HEAD"))
+
+    def test_a_push_from_another_branch_goes_to_the_sessions_branch(self):
+        far = self.home / "far.git"
+        git(self.home, "init", "-q", "--bare", str(far))
+        git(self.copies, "remote", "add", "origin", str(far))
+        self.write(f"{ID}.jsonl", b"one\n")
+        self.run_script(self.ratchet, "--push")
+        git(self.copies, "checkout", "-q", "--detach")
+        self.write(f"{ID}.jsonl", b"one\ntwo\n")
+        self.assertIn("pushed", self.run_script(self.ratchet, "--push").stdout)
+        self.assertEqual(git(far, "rev-parse", "ratchet-sessions"), git(self.copies, "rev-parse", "HEAD"))
+
+    def test_files_that_the_user_ignores_are_saved_too(self):
+        (self.home / "ignore").write_text("*.gz\ntool-results/\n")
+        git(self.copies, "config", "core.excludesFile", str(self.home / "ignore"))
+        self.write(f"{ID}.jsonl", b"one\n")
+        self.write(f"{ID}/tool-results/a.txt", b"two\n")
+        self.assertEqual(self.run_script(self.ratchet).returncode, 0)
+        self.assertEqual(git(self.copies, "ls-files").split("\n"), [f"{ID}.jsonl.000.gz", f"{ID}/tool-results/a.txt.000.gz"])
 
     def test_agents_that_save_and_push_at_the_same_time(self):
         far = self.home / "far.git"

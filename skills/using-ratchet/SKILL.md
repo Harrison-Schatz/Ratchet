@@ -45,6 +45,7 @@ Size before you ask a clarifying question, and even for a typo: it takes under a
 - A design choice needs something to look at or try → `prototyping-to-decide`
 - A problem will not be fixed now → `writing-the-issue`
 - Work splits across agents → `delegating-to-agents`
+- The user wants the session copy on → `keeping-state` > The session copy
 - "Update the docs" → `syncing-the-docs`; "what shipped?", release notes → `writing-the-changelog`
 
 Only the user starts `correct` (`/ratchet:correct`). When a mistake comes back after its lesson, tell the user that it exists: it finds the code mistakes that two or more tasks made.

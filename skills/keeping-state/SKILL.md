@@ -173,7 +173,7 @@ passed @ 4be2f7d: suite, lint, scope, checks 1-5; runs: sessions/7c1f0a52-3d1e-4
 
 **Name the session, always.** A later agent finds your work only through the `sessions:` lines of the state file; without them, `verifying-done` does not pass. When you claim or resume a task, or go on with it after a stop, add a line at the end, before you change anything: your session id (`echo $CLAUDE_CODE_SESSION_ID`, in PowerShell `$env:CLAUDE_CODE_SESSION_ID`), the local date and time, `to now`, and what you will do. Whenever you stop, put the time in place of `now` (`to 17:15`; on another day with its date), and write what the session did: `login route and callback, review round 1`.
 
-**Save with each commit:** right after you name the session, which shows that it works; after each working commit and the commit of your records; and after your last record, whenever you stop. That last one gets `--push`. Push your records then too, if they have a remote: nobody finds a session without the state file that names it.
+**Save with each commit:** right after you name the session, which shows that it works; after each working commit, once your records are committed too; and after your last record, whenever you stop. That last one gets `--push`, which also brings in the sessions that other computers pushed. Push your records then too, if they have a remote: nobody finds a session without the state file that names it.
 
 ```bash
 python "<folder of this file>/save_session.py" "<path of .ratchet>"            # python3 where there is no python; when you stop, add --push
@@ -187,19 +187,19 @@ It copies Claude Code's file `<session id>.jsonl` (the conversation with each co
 
 **When you must read a session:** you resume its task → the end of the last one (`resuming-work` Step 1). You need to know something about finished or earlier work, and the records do not say it → the session on the `sessions:` line that covers it, as below. Never answer such a question from memory or by guessing.
 
-**Find something in a session.** It can hold hundreds of megabytes, and one line can hold a whole file or screenshot, so do not print it. Give your question, the session id, the time, the path of `sessions/` and this paragraph to a helper agent on Sonnet (a smaller model misses details, a larger one finds hardly more). It searches with a small script and answers with the lines word for word and their times. A file is cut in gzipped parts, `<session id>.jsonl.000.gz`, `.001.gz`, …: unzip them in this order and join them. Each line is one JSON object; skip a line that does not parse. Take only the types `user` and `assistant` (`message.content`: a text, or a list with `text`, `tool_use` and `tool_result` parts) and `attachment` (`attachment.prompt`: what the user typed while the agent worked). `timestamp` is UTC; the records have local time. While the session is still on this computer, the same file in one piece is in `~/.claude/projects/`.
+**Find something in a session.** It can hold hundreds of megabytes, and one line can hold a whole file or screenshot, so do not print it. Give your question, the session id, the time, the path of `sessions/` and this paragraph to a helper agent on Sonnet (a smaller model misses details, a larger one finds hardly more). It searches with a small script and answers with the lines word for word and their times. A file is cut in gzipped parts, `<session id>.jsonl.000.gz`, `.001.gz`, …: unzip them in this order and join them. Not in `sessions/` → another computer made it: save your own session with `--push` first, which brings it in. Each line is one JSON object; skip a line that does not parse. Take only the types `user` and `assistant` (`message.content`: a text, or a list with `text`, `tool_use` and `tool_result` parts) and `attachment` (`attachment.prompt`: what the user typed while the agent worked). `timestamp` is UTC; the records have local time. While the session is still on this computer, the same file in one piece is in `~/.claude/projects/`.
 
-**Turn it on** only when the user asks for it or agrees. Say this first: everyone who can read the repo that gets the branch can then read the whole conversation, and a password in it stays readable: the script hides only a few key formats and values like `PASSWORD=...`. So the repo must be private. A long session adds tens of megabytes to it, and a normal clone downloads them too. Then:
+**Turn it on** only when the user asks for it or agrees. Always say this first: everyone who can read the repo that gets the branch can then read the whole conversation, and a password in it stays readable: the script hides only a few key formats and values like `PASSWORD=...`. So the repo must be private. A long session adds tens of megabytes to it, and a normal clone downloads them too. Then:
 
 1. Make the repository in `sessions/`. The address is the one of the repo that holds `.ratchet/`, or another private repo. No remote → leave the second line out; the copies stay on this computer.
    ```bash
    git init -b ratchet-sessions "<path of .ratchet>/sessions"
    git -C "<path of .ratchet>/sessions" remote add origin <address>
    ```
-   The remote already has the branch (a second computer) → instead `git clone --single-branch -b ratchet-sessions <address> "<path of .ratchet>/sessions"`.
+   The remote already has the branch (a second computer) → instead `git clone -c core.longpaths=true --single-branch -b ratchet-sessions <address> "<path of .ratchet>/sessions"`.
 2. Add `/sessions/` as the last line of `.ratchet/.gitignore`.
 3. In each clone of that repo that you have, the code and the records, keep the sessions out of a fetch: `git config --add remote.origin.fetch '^refs/heads/ratchet-sessions'`.
-4. Write `Session copy: on (<date>, <who>)` in CONFIG.md, and commit both files with your records.
+4. Write `Session copy: on (<date>, <who>)` in CONFIG.md, commit both files with your records, and push them.
 5. Save your session with `--push`. It must say `saved` and `pushed`, or that there is no remote.
 
 ## When to write (checklist)
@@ -221,7 +221,7 @@ It copies Claude Code's file `<session id>.jsonl` (the conversation with each co
 | Finding triaged | its `→ disposition:` line in the review record that holds it, `review/<task-id>-<lens>-r<N>.md` (mechanics: `reviewing-the-diff`) |
 | Gate passed, change landed | worklog `done`; row leaves roster; task state file: phase `done`, and it stays. A milestone: `landing-the-change` Step 3 |
 
-Tier 0 writes only the first and last rows above, and with `Session copy: on` one save with `--push` after them; its one worklog entry is the `done` line, with its evidence. When it lands as a direct commit, the close rides in that same commit, so no file names the SHA. A Tier 0 milestone also gets its sizing entry and state file updates, and `landing-the-change` Step 3 replaces the close: the Tier 3 task stays open while milestones are left. A Tier 0 change that lands through a PR also gets the record of its text reading, if one runs (`landing-the-change` Step 2).
+Tier 0 writes only the first and last rows above; with `Session copy: on`, the first with its `sessions:` line, the last with the end of that line, and then one save with `--push`; its one worklog entry is the `done` line, with its evidence. When it lands as a direct commit, the close rides in that same commit, so no file names the SHA. A Tier 0 milestone also gets its sizing entry and state file updates, and `landing-the-change` Step 3 replaces the close: the Tier 3 task stays open while milestones are left. A Tier 0 change that lands through a PR also gets the record of its text reading, if one runs (`landing-the-change` Step 2).
 
 ## Rationalization check
 
