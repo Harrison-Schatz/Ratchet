@@ -12,6 +12,7 @@ Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated I
 
 ### Fixed
 - A session of any length can now be pushed, because each file is cut in parts of about 5 MB; before, a very long one could pass the 100 MB limit of GitHub and Bitbucket, and then every later push failed. (#0)
+- On Windows, results of helper agents with a path of 260 characters or more are now saved too; before, they were left out without a word. (#0)
 
 ## 0.12.0 — 2026-12-29
 

@@ -3,7 +3,7 @@
 usage: python save_session.py <.ratchet folder> [session id] [--push]      without an id: the session that runs this command
 
 It copies the session's file and its folder with the helper agents and long results. Each file is cut in gzipped parts of about 5 MB,
-<name>.000.gz, <name>.001.gz, and so on. A session only grows at its end, so a save writes only its last part again, and no part
+<name>.000.gz, <name>.001.gz, and so on. A session grows at its end, so a save writes little more than its last part, and no part
 reaches the 100 MB that git hosts refuse. The parts, joined, are the original, except that keys in a few well-known formats and
 values like PASSWORD=... are hidden.
 """
@@ -13,6 +13,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import zlib
 from pathlib import Path
 
 PART, LONGEST_LINE = 5_000_000, 45_000_000
@@ -26,48 +27,69 @@ def mask(text):
     return LABELLED.sub(r"\1<masked>", KEY.sub("<masked>", text))
 
 
-def copy_file(source, copy):
-    def part(number):
-        return copy.with_name(f"{copy.name}.{number:03}.gz")
+def whole(path):
+    """Windows hides paths of 260 characters or more unless they start like this."""
+    return Path("\\\\?\\" + os.path.abspath(path)) if os.name == "nt" else path
 
-    now = source.stat()  # what comes after this moment is for the next save
-    if part(0).exists() and part(0).stat().st_mtime_ns == now.st_mtime_ns:
-        return
+
+def files_in(folder):
+    def stop(error):
+        raise error
+
+    for place, _, names in os.walk(folder, onerror=stop):
+        yield from (Path(place) / name for name in names)
+
+
+def copy_file(source, copy, spare):
+    """Write the parts that differ. The time field in the header of each part holds a checksum of its original."""
+    size = source.stat().st_size  # what comes later is for the next save
     copy.parent.mkdir(parents=True, exist_ok=True)
+    number = 0
     with source.open("rb") as file:
-        number = 0
-        while file.tell() < now.st_size or number == 0:
-            data = file.read(min(PART, now.st_size - file.tell()))
-            data += file.readline(min(LONGEST_LINE, now.st_size - file.tell()))
-            if not part(number + 1).exists():
+        while file.tell() < size or number == 0:
+            data = file.read(min(PART, size - file.tell()))
+            data += file.readline(min(LONGEST_LINE, size - file.tell()))
+            if not data and size:
+                raise OSError(f"{source} became shorter during the save")
+            part, checksum = copy.with_name(f"{copy.name}.{number:03}.gz"), zlib.crc32(data)
+            if not part.exists() or part.read_bytes()[4:8] != checksum.to_bytes(4, "little"):
                 words = mask(data.decode("utf-8", "surrogateescape"))
-                part(number).write_bytes(gzip.compress(words.encode("utf-8", "surrogateescape"), 6, mtime=0))
+                spare.write_bytes(gzip.compress(words.encode("utf-8", "surrogateescape"), 6, mtime=checksum))
+                os.replace(spare, part)
             number += 1
-    os.utime(part(0), ns=(now.st_mtime_ns, now.st_mtime_ns))
+    while (part := copy.with_name(f"{copy.name}.{number:03}.gz")).exists():  # the file has become shorter
+        part.unlink()
+        number += 1
 
 
-def git(folder, *args):
-    done = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
+def git(copies, *args):
+    # A git hook sets these for its own repository. And git's own clean-up may not run while another agent saves.
+    env = {name: value for name, value in os.environ.items() if name not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR")}
+    settings = "-c", "maintenance.auto=false", "-c", "gc.auto=0", "-c", "core.longpaths=true"
+    done = subprocess.run(["git", f"--git-dir={copies / '.git'}", f"--work-tree={copies}", *settings, *args],
+                          cwd=copies, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if done.returncode:
         raise OSError(f"git {args[0]}: {(done.stderr or done.stdout).strip()}")
     return done.stdout.strip()
 
 
-def save(ratchet, session):
+def save(copies, session):
     projects = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
-    source = next(projects.glob(f"*/{session}.jsonl"), None) if re.fullmatch(r"[\w\-]+", session) else None
+    found = whole(projects).glob(f"*/{session}.jsonl") if re.fullmatch(r"[\w\-]+", session) else []
+    source = max(found, key=lambda path: path.stat().st_mtime, default=None)
     if not source:
         raise OSError(f"no session file for '{session}' in {projects}")
-    copies = ratchet / "sessions"
-    for path in [source, *(path for path in source.with_suffix("").rglob("*") if path.is_file())]:
-        copy_file(path, copies / path.relative_to(source.parent))
+    folder = source.with_suffix("")
+    for path in [source, *(files_in(folder) if folder.is_dir() else [])]:
+        copy_file(path, whole(copies) / path.relative_to(source.parent), copies / ".git" / "part.tmp")
     mine = "--", f"{session}[./]*"
     git(copies, "add", *mine)
     if git(copies, "status", "--porcelain", *mine):
-        git(copies, "-c", "gc.auto=300", "commit", "-q", "-m", f"session {session}", *mine)
+        git(copies, "commit", "-q", "-m", f"session {session}", *mine)
 
 
 def push(copies):
+    git(copies, "gc", "-q")
     try:
         git(copies, "push", "-q", "origin", "ratchet-sessions")
     except OSError:  # another computer has pushed
@@ -75,15 +97,14 @@ def push(copies):
         git(copies, "push", "-q", "origin", "ratchet-sessions")
 
 
-def main(ratchet, session):
-    copies = ratchet / "sessions"
+def main(copies, session):
     if not (copies / ".git").is_dir():
         sys.exit(f"not saved: {copies} is not a git repository of its own (keeping-state > The session copy > Turn it on)")
     try:
         # One save at a time in this folder; the lock goes away with its process.
         lock = sqlite3.connect(copies / ".git" / "save_session.lock", timeout=500, isolation_level=None)
         lock.execute("BEGIN EXCLUSIVE")
-        save(ratchet, session)
+        save(copies, session)
     except (OSError, sqlite3.Error) as error:
         sys.exit(f"not saved: {error}")
     print(f"saved: sessions/{session}.jsonl")
@@ -100,4 +121,4 @@ def main(ratchet, session):
 
 if __name__ == "__main__":
     words = [word for word in sys.argv[1:] if word != "--push"]
-    main(Path(words[0]), words[1] if len(words) > 1 else os.environ.get("CLAUDE_CODE_SESSION_ID", ""))
+    main(Path(words[0]).absolute() / "sessions", words[1] if len(words) > 1 else os.environ.get("CLAUDE_CODE_SESSION_ID", ""))

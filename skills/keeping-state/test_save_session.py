@@ -1,6 +1,7 @@
 import gzip
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -61,8 +62,7 @@ class SaveSession(unittest.TestCase):
         with mock.patch.dict(os.environ, self.env), mock.patch.multiple(save_session, PART=50, LONGEST_LINE=30):
             for count in range(1, 10):
                 self.write(f"{ID}.jsonl", b"".join(lines[:count])[:-3] if count % 2 else b"".join(lines[:count]))
-                os.utime(self.project / f"{ID}.jsonl", (count, count))
-                save_session.save(self.ratchet, ID)
+                save_session.save(self.copies, ID)
                 self.assertEqual(self.joined(f"{ID}.jsonl"), (self.project / f"{ID}.jsonl").read_bytes())
                 self.assertLessEqual(len(git(self.copies, "show", "--name-only", "--format=", "HEAD").split("\n")), 2)
         self.assertGreater(len(list(self.copies.glob("*.gz"))), 2)
@@ -71,7 +71,7 @@ class SaveSession(unittest.TestCase):
         self.write(f"{ID}/tool-results/a.bin", b"x" * 500)
         self.write(f"{ID}.jsonl", b"one\n")
         with mock.patch.dict(os.environ, self.env), mock.patch.multiple(save_session, PART=50, LONGEST_LINE=30):
-            save_session.save(self.ratchet, ID)
+            save_session.save(self.copies, ID)
         self.assertEqual(self.joined(f"{ID}/tool-results/a.bin"), b"x" * 500)
         self.assertEqual(len(list((self.copies / ID / "tool-results").iterdir())), 7)
 
@@ -87,9 +87,38 @@ class SaveSession(unittest.TestCase):
         with mock.patch.dict(os.environ, self.env), mock.patch.multiple(save_session, PART=50, LONGEST_LINE=40):
             for _ in range(5):
                 with mock.patch.object(save_session, "mask", slow):
-                    save_session.save(self.ratchet, ID)
-            save_session.save(self.ratchet, ID)
+                    save_session.save(self.copies, ID)
+            save_session.save(self.copies, ID)
         self.assertEqual(self.joined(f"{ID}.jsonl"), path.read_bytes())
+
+    def test_a_file_that_changed_in_the_middle_or_became_shorter(self):
+        self.write(f"{ID}.jsonl", b"one\n")
+        with mock.patch.dict(os.environ, self.env), mock.patch.multiple(save_session, PART=50, LONGEST_LINE=30):
+            for data in (b"robin\n" * 60, b"wren \n" + b"robin\n" * 59, b"robin\n" * 9):
+                self.write(f"{ID}/tool-results/a.txt", data)
+                save_session.save(self.copies, ID)
+                self.assertEqual(self.joined(f"{ID}/tool-results/a.txt"), data)
+                self.assertEqual(git(self.copies, "status", "--porcelain"), "")
+
+    def test_a_very_long_path(self):
+        name = f"{ID}/subagents/{'a' * 120}/{'b' * 120}.jsonl"
+        path = save_session.whole(self.project / name)
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"a far bird\n")
+        self.write(f"{ID}.jsonl", b"one\n")
+        self.assertEqual(self.run_script(self.ratchet, "--push").returncode, 0)
+        self.assertEqual(git(self.copies, "-c", "core.longpaths=true", "ls-files", f"{ID}/*"), f"{name}.000.gz")
+        shutil.rmtree(save_session.whole(self.home / "projects"))
+        shutil.rmtree(save_session.whole(self.copies / ID))
+
+    def test_inside_a_git_hook_of_another_repository(self):
+        other = self.home / "code"
+        git(self.home, "init", "-q", str(other))
+        self.write(f"{ID}.jsonl", b"one\n")
+        self.env.update(GIT_DIR=str(other / ".git"), GIT_INDEX_FILE=str(other / ".git" / "index"))
+        self.assertEqual(self.run_script(self.ratchet).returncode, 0)
+        self.assertEqual(git(self.copies, "ls-files"), f"{ID}.jsonl.000.gz")
+        self.assertEqual(git(other, "status", "--porcelain"), "")
 
     def test_two_computers_push_to_one_branch(self):
         far, second = self.home / "far.git", self.home / "wrens" / ".ratchet"
@@ -126,7 +155,11 @@ class SaveSession(unittest.TestCase):
         self.write(f"{ID}.jsonl", b"one\n")
         done = self.run_script(records)
         self.assertEqual((done.returncode, done.stderr.startswith("not saved: ")), (1, True), done.stderr)
-        self.assertEqual(git(records, "status", "--porcelain"), "")
+        (records / "sessions" / ".git").mkdir()
+        done = self.run_script(records)
+        self.assertEqual((done.returncode, done.stderr.startswith("not saved: ")), (1, True), done.stderr)
+        self.assertEqual(git(records, "ls-files"), "")
+        self.assertIn("does not have any commits", subprocess.run(["git", "-C", str(records), "log"], capture_output=True, text=True).stderr)
 
     def test_push(self):
         far = self.home / "far.git"
