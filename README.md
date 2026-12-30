@@ -78,16 +78,19 @@ Everything a fresh session needs lives in `.ratchet/` at the repo root:
 ├── STATE.md      # roster of active tasks (one row each) — id, owner, tier, phase, branch, pointers to its state file and worklog
 ├── state/        # <task-id>.md — per-task snapshot (cold-resume detail), kept and marked done when the task closes
 ├── worklog/      # <task-id>.md — per-task append-only journal: sizings, decisions, surprises, evidence
+├── sessions/     # only if you turn it on: a copy of each Claude Code session file, with its helper agents
 ├── review/       # <task-id>-<lens>-r<N>.md — one file per reviewer run: findings verbatim, with every disposition
 ├── LESSONS.md    # project rules earned from retrospectives, loaded at every session start
 ├── MISTAKES.md   # code mistakes that two or more tasks made, with your decision on each fix — one file for all the repos in a folder
-├── CONFIG.md     # project settings the user approved — which review standards the project follows, `Plan: thorough` if you want to approve a detailed plan for every feature, and `PR text reading: off` if you want none
+├── CONFIG.md     # project settings the user approved — which review standards the project follows, `Plan: thorough` if you want to approve a detailed plan for every feature, `PR text reading: off` if you want none, and `Session copy: on` if you want the sessions saved
 ├── briefs/       # confirmed intent: goals, observable acceptance checks, out-of-scope lists — one file per task, and one per Tier 2 milestone
 ├── plans/        # approach, risks, proof and a change log — one file per Tier 2 task or milestone
 └── issues/       # problems found developing the application and not fixed now; README.md points at the project's own tracker when one exists
 ```
 
 If the session dies mid-task, the cost is at most the piece that was not committed yet: the next agent reads STATE.md, verifies it against `git status` and the test suite (state is a *claim* until checked), reconciles, and continues.
+
+**Save the session, type only the why (off by default, Claude Code only).** Claude Code already records each command and its output. With `Session copy: on` in `.ratchet/CONFIG.md`, a script copies that record to `.ratchet/sessions/` when a task starts and when it ends, and the agent types only decisions, surprises, causes and blockers in the worklog. Everyone who can read the repo can read the whole conversation, with any password in it: the script hides only a few key formats and values like `PASSWORD=...`. So use it only in a private repo, and only where `.ratchet/` is its own git repo. The copies are compressed, but a long session still adds tens of megabytes to that repo. The rules: [`keeping-state`](skills/keeping-state/SKILL.md).
 
 ## The skill catalog
 
@@ -146,7 +149,7 @@ Then, either way:
 1. Ensure `using-ratchet` loads at session start — via your harness's session hook, or by listing it first in your project instructions (`CLAUDE.md`/`AGENTS.md`).
 2. Work normally. The first task creates `.ratchet/` (blank templates for each file: `skills/using-ratchet/templates/`); commit it — state that isn't pushed dies with the laptop. The first Tier 2 review asks which optional review standards the project follows (the standards and their defaults: `reviewing-the-diff`) and records your answer in `.ratchet/CONFIG.md`.
 
-There is deliberately **no dependency on hooks or tooling**: even if nothing is injected, `.ratchet/STATE.md` sitting in the repo root is discoverable by any agent that lists the directory. The methodology degrades gracefully instead of failing silently. One skill, `correct`, runs a script and needs Python 3.8 or newer.
+There is deliberately **no dependency on hooks or tooling**: even if nothing is injected, `.ratchet/STATE.md` sitting in the repo root is discoverable by any agent that lists the directory. The methodology degrades gracefully instead of failing silently. Two things run a script and need Python 3.8 or newer: the skill `correct`, and the session copy if you turn it on. When that script cannot save, the agent types the full log.
 
 ## What Ratchet refuses to do
 
@@ -170,7 +173,7 @@ Every divergence from the original has a written reason. Every skill answers "wh
 ```
 METHODOLOGY.md      # the one-page manifesto — start here
 skills/             # the 26 skills (SKILL.md + optional references/; using-ratchet/templates/ holds blank .ratchet/ file templates;
-                    # correct/ holds a script and its tests: python -m unittest discover -s skills/correct)
+                    # correct/ and keeping-state/ each hold a script and its tests: python -m unittest discover -s skills/correct, and the same with skills/keeping-state)
 stress-tests.md     # the five dry-run traces
 .claude-plugin/     # plugin + marketplace manifests (Claude Code install)
 ```
