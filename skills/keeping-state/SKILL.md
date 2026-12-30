@@ -183,7 +183,7 @@ It copies Claude Code's file `<session id>.jsonl` (the conversation with each co
 
 - `saved: …` → go on.
 - `not pushed: …` → the copy is safe on this computer. Go on, and tell the user what git said.
-- Anything else, also no Python → the full log, from now until a save works again, and first the evidence entries that you left out.
+- Anything else for your own session, also no Python → the full log, from now until a save works again, and first the evidence entries that you left out.
 
 **When you must read a session:** you resume its task → the end of the last one (`resuming-work` Step 1). You need to know something about finished or earlier work, and the records do not say it → the session on the `sessions:` line that covers it, as below. Never answer such a question from memory or by guessing.
 
