@@ -23,7 +23,7 @@ description: Use BEFORE saying "done", "fixed", "complete", "passing", "works no
    scope: 6 files, all within plan; plus README typo (declared)
    checks: brief items 1-5 demonstrated (1: curl output below; ...)
    ```
-   With the short log, this entry is one line (`keeping-state` > The session copy). Steps 1 to 4 do not change: each run that the line names happened in this session, after your last edit, and you read its output.
+   With the short log, this entry is one line (`keeping-state` > The session copy). Steps 1 to 4 do not change: each run that the line names happened in this session, after your last edit, and you read its output. With `Session copy: on`, the state file has a line under `sessions:` for each session that worked on the task, and your last save said `saved`; if not, repair that first.
 6. **Only now** state the result — WITH the evidence, including any caveats. If the evidence contradicts the claim, the truthful report ("2 tests still failing: X, Y") *is* the deliverable.
 
 ## What "done" means per tier

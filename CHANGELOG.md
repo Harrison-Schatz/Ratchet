@@ -2,6 +2,17 @@
 
 Newest first. Grouped by Added / Changed / Removed / Fixed; each release dated ISO 8601.
 
+## 0.13.0 — 2026-12-30
+
+### Changed
+- With `Session copy: on`, the saved sessions now go to a git branch of their own, `ratchet-sessions`; before, they went in with the task records. (#0)
+- The agent now saves its session with each commit, and pushes the branch when it stops; before, it saved only at the start and the end of a task. (#0)
+- Each task's state file must now say which sessions worked on it, when, and what they did, and the agent cannot close the task without that; before, it held only the session's id. (#0)
+- If you already turned the setting on, the agent now types the full log until the new branch is set up, because the script no longer saves without it; the skill `keeping-state` has the steps under "Turn it on". (#0)
+
+### Fixed
+- A session of any length can now be pushed, because each file is cut in parts of about 5 MB; before, a very long one could pass the 100 MB limit of GitHub and Bitbucket, and then every later push failed. (#0)
+
 ## 0.12.0 — 2026-12-29
 
 ### Added

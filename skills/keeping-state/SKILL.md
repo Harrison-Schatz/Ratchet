@@ -16,7 +16,7 @@ The conversation is volatile memory; `.ratchet/` is disk. Anything a fresh sessi
 ├── STATE.md        # ROSTER — index of all active tasks (one row each). Overwritten.
 ├── state/          # <task-id>.md — one per task: its full snapshot, kept after the task closes
 ├── worklog/        # <task-id>.md — one append-only journal per task
-├── sessions/       # <session id>.jsonl.gz and <session id>/ — copies of Claude Code's own session files, only with `Session copy: on` (see The session copy)
+├── sessions/       # copies of Claude Code's own session files, in a git repository of its own on the branch `ratchet-sessions`; only with `Session copy: on` (see The session copy)
 ├── review/         # <task-id>-<lens>-r<N>.md — one file per reviewer run: its findings, verbatim + disposition
 ├── LESSONS.md      # project rules earned from retrospectives (see retrospecting)
 ├── MISTAKES.md     # code mistakes that two or more tasks made, with the user's decision on each fix; one file for all repos in a folder (see correct)
@@ -80,7 +80,8 @@ tier: 2
 phase: executing          # sizing|briefing|planning|executing|verifying|landing|retro|done
 branch: 2026-06-09-oauth-login
 owned paths: src/auth/**, tests/auth/**
-sessions: 7c1f0a52-3d1e-4b7a-9a55-0c4be2f7d810   # only with `Session copy: on`
+sessions:                 # only with `Session copy: on`, and then never empty (The session copy)
+- 7c1f0a52-3d1e-4b7a-9a55-0c4be2f7d810 | 2026-06-09 14:30 to now | login route, callback, token refresh
 
 ## Done
 - login route, callback, session cookie
@@ -156,7 +157,7 @@ Entry types: `sizing`, `decision`, `surprise`, `evidence`, `escalation`, `blocke
 
 ## The session copy
 
-Claude Code already records each command and its output. With the line `Session copy: on` in CONFIG.md, a script saves that record in `.ratchet/`, and you type only what it does not show clearly: the why.
+Claude Code already records each command and its output. With the line `Session copy: on` in CONFIG.md, a script saves that record in `.ratchet/sessions/`, and you type only what it does not show clearly: the why.
 
 | Log | When | You type |
 |---|---|---|
@@ -167,25 +168,45 @@ Claude Code already records each command and its output. With the line `Session 
 
 ```markdown
 ## [2026-06-09 17:10] 2026-06-09-oauth-login — evidence (gate, T2)
-passed @ 4be2f7d: suite, lint, scope, checks 1-5; runs: sessions/7c1f0a52-3d1e-4b7a-9a55-0c4be2f7d810.jsonl.gz, 16:58 to 17:09
+passed @ 4be2f7d: suite, lint, scope, checks 1-5; runs: sessions/7c1f0a52-3d1e-4b7a-9a55-0c4be2f7d810.jsonl, 16:58 to 17:09
 ```
 
-**Name the session.** When you claim or resume a task, add your session id (`echo $CLAUDE_CODE_SESSION_ID`, in PowerShell `$env:CLAUDE_CODE_SESSION_ID`) to the `sessions:` line of its state file, before you change anything. A later session can then save yours if it dies.
+**Name the session, always.** A later agent finds your work only through the `sessions:` lines of the state file; without them, `verifying-done` does not pass. When you claim or resume a task, add a line at the end, before you change anything: your session id (`echo $CLAUDE_CODE_SESSION_ID`, in PowerShell `$env:CLAUDE_CODE_SESSION_ID`), the local time, `to now`, and what you will do. When you stop, for whatever reason, put the time in place of `now` and write what the session did:
 
-**Save when you start and when you stop:** right after you name the session, which shows that it works, and after the last record, when the task is closed or stays open without you (it is blocked, or waits for a merge). Not with each commit: each save adds the whole session to git again. Save in the same command that commits your records (`python3` where there is no `python`):
+```markdown
+sessions:
+- 7c1f0a52-3d1e-4b7a-9a55-0c4be2f7d810 | 2026-06-09 14:30 to 17:15 | login route and callback, review round 1
+- b20e9d14-86f7-4f0e-a1c3-5d9a7e6b3c21 | 2026-06-10 08:05 to now | token refresh, logout
+```
+
+**Save with each commit:** right after you name the session, which shows that it works; with each working commit; and after your last record before you stop. The last one gets `--push`: the task is closed, blocked, or waits for a merge.
 
 ```bash
-python "<folder of this file>/save_session.py" "<path of .ratchet>"; git -C "<path of .ratchet>" add "sessions/<session id>*"; <the git commands that add your task's files and commit>
+python "<folder of this file>/save_session.py" "<path of .ratchet>"            # python3 where there is no python; at the stop, add --push
 ```
 
-It copies Claude Code's file `<session id>.jsonl` (the conversation with each command and result) and the folder `<session id>/` (the helper agents and the long results), each file with gzip. To save another session, add its id after the path. Commit without naming files, or name the copy too: a copy that stays staged goes into the next agent's commit. A long session takes a minute or two, so give the command 10 minutes. `saved: …` → go on. Anything else, also no Python or an error from `git add` → the full log, from now until a save works again, and first the evidence entries that you left out.
+It copies Claude Code's file `<session id>.jsonl` (the conversation with each command and result) and the folder `<session id>/` (the helper agents and the long results), and commits them in `sessions/`, a git repository of its own on the branch `ratchet-sessions`. Your records and the project's code are not touched. To save another session, add its id after the path. The first save of a long session can take minutes, so give the command 10; later ones take seconds.
 
-**Find something in a copy.** It can hold hundreds of megabytes, and one line can hold a whole file or screenshot, so do not print it. Give your question, the path and this paragraph to a helper agent on Sonnet (a smaller model misses details, a larger one finds hardly more). It searches with a small script and answers with the lines word for word and their times. Each line is one JSON object; skip a line that does not parse. Take only the types `user` and `assistant` (`message.content`: a text, or a list with `text`, `tool_use` and `tool_result` parts) and `attachment` (`attachment.prompt`: what the user typed while the agent worked). `timestamp` is UTC; the worklog has local time. While the session is still on this computer, the same file without gzip is in `~/.claude/projects/`.
+- `saved: …` → go on.
+- `not pushed: …` → the copy is safe on this computer. Go on, and tell the user what git said.
+- Anything else, also no Python → the full log, from now until a save works again, and first the evidence entries that you left out.
 
-**Turn it on** only when the user asks for it or agrees. Say this first: everyone who can read the repo can then read the whole conversation, and a password in it stays readable: the script hides only a few key formats and values like `PASSWORD=...`. A long session also adds tens of megabytes to the repo. Use it only in a private repo, and only where `.ratchet/` is its own git repo; otherwise each pull request shows the session. Then:
+**When you must read a session:** you resume its task → the end of the last one (`resuming-work` Step 1). You need to know something about finished or earlier work, and the records do not say it → the session on the `sessions:` line that covers it, as below. Never answer such a question from memory or by guessing.
 
-1. Write `Session copy: on (<date>, <who>)` in CONFIG.md.
-2. If `.ratchet/.gitignore` lets only Markdown through, add `!sessions/**` at its end.
+**Find something in a session.** It can hold hundreds of megabytes, and one line can hold a whole file or screenshot, so do not print it. Give your question, the session id, the time, the path of `sessions/` and this paragraph to a helper agent on Sonnet (a smaller model misses details, a larger one finds hardly more). It searches with a small script and answers with the lines word for word and their times. A file is cut in gzipped parts, `<session id>.jsonl.000.gz`, `.001.gz`, …: unzip them in this order and join them. Each line is one JSON object; skip a line that does not parse. Take only the types `user` and `assistant` (`message.content`: a text, or a list with `text`, `tool_use` and `tool_result` parts) and `attachment` (`attachment.prompt`: what the user typed while the agent worked). `timestamp` is UTC; the records have local time. While the session is still on this computer, the same file in one piece is in `~/.claude/projects/`.
+
+**Turn it on** only when the user asks for it or agrees. Say this first: everyone who can read the repo that gets the branch can then read the whole conversation, and a password in it stays readable: the script hides only a few key formats and values like `PASSWORD=...`. So the repo must be private. A long session adds tens of megabytes to it, and a normal clone downloads them too. Then:
+
+1. Make the repository in `sessions/`. The address is the one of the repo that holds `.ratchet/`, or another private repo. No remote → leave the second line out; the copies stay on this computer.
+   ```bash
+   git init -b ratchet-sessions "<path of .ratchet>/sessions"
+   git -C "<path of .ratchet>/sessions" remote add origin <address>
+   ```
+   The remote already has the branch (a second computer) → instead `git clone --single-branch -b ratchet-sessions <address> "<path of .ratchet>/sessions"`.
+2. Add `/sessions/` as the last line of `.ratchet/.gitignore`, and take out `!sessions/**` if it is there.
+3. In each clone of that repo that you have, the code and the records, keep the sessions out of a fetch: `git config --add remote.origin.fetch '^refs/heads/ratchet-sessions'`.
+4. Write `Session copy: on (<date>, <who>)` in CONFIG.md, and commit both files with your records.
+5. Save your session with `--push`. It must say `saved` and `pushed` (or `no remote`).
 
 ## When to write (checklist)
 
@@ -198,14 +219,16 @@ It copies Claude Code's file `<session id>.jsonl` (the conversation with each co
 | Brief approved / plan written | task state file + roster row: phase change; the brief's or plan's path in the state file |
 | Build started | task state file + roster row: phase, branch; in the state file also Left and next action |
 | Working commit during a build | worklog `evidence` (full log only); task state file: Done, Left, next action |
-| Task claimed or resumed, and task closed, with `Session copy: on` | your session id in the state file, then the save (The session copy) |
+| Task claimed or resumed, with `Session copy: on` | your line under `sessions:` in the state file, then the first save (The session copy) |
+| Working commit, with `Session copy: on` | the save |
+| You stop (closed, blocked, waiting for a merge), with `Session copy: on` | the end and the result on your `sessions:` line, then the save with `--push` |
 | Non-obvious choice made | worklog `decision` (one line: what + why) |
 | Reality contradicted an assumption | worklog `surprise` (then `replanning-on-surprise`) |
 | Waiting on the user | task state file `blocked` + worklog `blocked` |
 | Finding triaged | its `→ disposition:` line in the review record that holds it, `review/<task-id>-<lens>-r<N>.md` (mechanics: `reviewing-the-diff`) |
 | Gate passed, change landed | worklog `done`; row leaves roster; task state file: phase `done`, and it stays. A milestone: `landing-the-change` Step 3 |
 
-Tier 0 writes only the first and last rows above, and saves the session once, after them, if the setting is on; its one worklog entry is the `done` line, with its evidence. When it lands as a direct commit, the close rides in that same commit, so no file names the SHA. A Tier 0 milestone also gets its sizing entry and state file updates, and `landing-the-change` Step 3 replaces the close: the Tier 3 task stays open while milestones are left. A Tier 0 change that lands through a PR also gets the record of its text reading, if one runs (`landing-the-change` Step 2).
+Tier 0 writes only the first and last rows above, and with `Session copy: on` its `sessions:` line, already with its end, and one save with `--push` after them; its one worklog entry is the `done` line, with its evidence. When it lands as a direct commit, the close rides in that same commit, so no file names the SHA. A Tier 0 milestone also gets its sizing entry and state file updates, and `landing-the-change` Step 3 replaces the close: the Tier 3 task stays open while milestones are left. A Tier 0 change that lands through a PR also gets the record of its text reading, if one runs (`landing-the-change` Step 2).
 
 ## Rationalization check
 

@@ -78,7 +78,7 @@ Everything a fresh session needs lives in `.ratchet/` at the repo root:
 ├── STATE.md      # roster of active tasks (one row each) — id, owner, tier, phase, branch, pointers to its state file and worklog
 ├── state/        # <task-id>.md — per-task snapshot (cold-resume detail), kept and marked done when the task closes
 ├── worklog/      # <task-id>.md — per-task append-only journal: sizings, decisions, surprises, evidence
-├── sessions/     # only if you turn it on: a copy of each Claude Code session file, with its helper agents
+├── sessions/     # only if you turn it on: a copy of each Claude Code session file, with its helper agents, on a git branch of its own
 ├── review/       # <task-id>-<lens>-r<N>.md — one file per reviewer run: findings verbatim, with every disposition
 ├── LESSONS.md    # project rules earned from retrospectives, loaded at every session start
 ├── MISTAKES.md   # code mistakes that two or more tasks made, with your decision on each fix — one file for all the repos in a folder
@@ -90,7 +90,7 @@ Everything a fresh session needs lives in `.ratchet/` at the repo root:
 
 If the session dies mid-task, the cost is at most the piece that was not committed yet: the next agent reads STATE.md, verifies it against `git status` and the test suite (state is a *claim* until checked), reconciles, and continues.
 
-**Save the session, type only the why (off by default, Claude Code only).** Claude Code already records each command and its output. With `Session copy: on` in `.ratchet/CONFIG.md`, a script copies that record to `.ratchet/sessions/` when a task starts and when it ends, and the agent types only decisions, surprises, causes and blockers in the worklog. Everyone who can read the repo can read the whole conversation, with any password in it: the script hides only a few key formats and values like `PASSWORD=...`. So use it only in a private repo, and only where `.ratchet/` is its own git repo. The copies are compressed, but a long session still adds tens of megabytes to that repo. The rules: [`keeping-state`](skills/keeping-state/SKILL.md).
+**Save the session, type only the why (off by default, Claude Code only).** Claude Code already records each command and its output. With `Session copy: on` in `.ratchet/CONFIG.md`, a script copies that record to `.ratchet/sessions/` with each commit, and the agent types only decisions, surprises, causes and blockers in the worklog. The copies have a git branch of their own, `ratchet-sessions`, so they do not mix with your code or the other records, and each task's state file says which session did what, and when. Everyone who can read the repo can read the whole conversation, with any password in it: the script hides only a few key formats and values like `PASSWORD=...`. So the branch belongs in a private repo. A long session adds tens of megabytes to it, and a normal `git clone` downloads all branches; `git clone --single-branch` leaves them out. The rules: [`keeping-state`](skills/keeping-state/SKILL.md).
 
 ## The skill catalog
 

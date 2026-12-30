@@ -10,7 +10,8 @@ branch: <branch name>
 owned paths: <repo-relative glob>, <repo-relative glob>
 worktree: <checkout path>                      <!-- optional: separate checkout -->
 stack: <running-env label, host:port or url>   <!-- optional: dev environment -->
-sessions: <session id>, <session id>           <!-- only with `Session copy: on` -->
+sessions:                                      <!-- only with `Session copy: on`, and then never empty -->
+- <session id> | <YYYY-MM-DD HH:MM> to <now | HH:MM> | <what it did>
 PR: <url>                                      <!-- optional: once opened -->
 
 ## Done                                        <!-- not at Tier 0 -->
